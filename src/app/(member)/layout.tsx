@@ -3,7 +3,7 @@ import { Logo, Footer } from "@/components/chrome";
 import { BottomTabs, DesktopNav } from "@/components/member-nav";
 import { StardustPill, StardustPillSkeleton } from "@/components/stardust-pill";
 
-export default function MemberLayout({ children }: LayoutProps<"/">) {
+export default function MemberLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="au-stars min-h-dvh flex flex-col overflow-x-clip">
       <header className="sticky top-0 z-30 bg-night/90 backdrop-blur border-b border-line/60">

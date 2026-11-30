@@ -35,10 +35,10 @@ export function Photocard({
       style={{ width: s.w, height: s.h, padding: s.pad }}
     >
       <div
-        className="flex justify-between gap-2 font-mono tracking-[0.1em] text-muted"
+        className="flex justify-between gap-2 font-mono tracking-[0.08em] text-muted whitespace-nowrap"
         style={{ fontSize: size === "sm" ? 8 : 11 }}
       >
-        <span>{tagLeft}</span>
+        {size !== "sm" && <span>{tagLeft}</span>}
         {tagRight && <span className="truncate">{tagRight}</span>}
       </div>
       <div className="flex justify-center items-center flex-1">

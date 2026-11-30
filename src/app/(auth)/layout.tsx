@@ -1,6 +1,6 @@
 import { Logo, Footer } from "@/components/chrome";
 
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="au-stars min-h-dvh flex flex-col overflow-x-clip">
       <header className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 py-5">

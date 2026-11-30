@@ -7,7 +7,7 @@ import { AdminMenuButton, AdminSidebar } from "@/components/admin/admin-nav";
 
 export const metadata: Metadata = { title: { default: "Control Centre", template: "%s · Control Centre" } };
 
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh flex flex-col bg-night">
       <header className="sticky top-0 z-30 h-16 bg-night/95 backdrop-blur border-b border-line">

@@ -1,11 +1,15 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { supabaseKey, supabaseUrl } from "./config";
 
 // A fresh client per request. Reads the session from cookies; writes
 // refreshed cookies when called from a Server Action or Route Handler.
 export async function createClient() {
+  // The client checks token expiry against the current time, so it must
+  // only ever run at request time (never in a prerender/prefetch pass).
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(supabaseUrl, supabaseKey, {

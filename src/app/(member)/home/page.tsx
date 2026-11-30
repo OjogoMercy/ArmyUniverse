@@ -129,28 +129,39 @@ async function HomeContent() {
   );
 }
 
-function UniverseDots({ count }: { count: number }) {
-  // Deterministic scatter, capped for performance on low-end phones.
+// Deterministic scatter, capped for performance on low-end phones.
+function scatter(n: number) {
   let seed = 11;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647), seed / 2147483647);
-  const n = Math.min(Math.max(count, 12), 220);
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  return Array.from({ length: n }, () => ({
+    size: 2 + Math.round(rnd() * 5),
+    left: (2 + rnd() * 96).toFixed(1),
+    top: (4 + rnd() * 90).toFixed(1),
+    delay: (rnd() * 3).toFixed(2),
+  }));
+}
+
+function UniverseDots({ count }: { count: number }) {
+  const dots = scatter(Math.min(Math.max(count, 12), 220));
   return (
     <div aria-hidden className="absolute inset-0">
-      {Array.from({ length: n }, (_, i) => {
-        const size = 2 + Math.round(rnd() * 5);
+      {dots.map((d, i) => {
         const real = i < count;
         return (
           <span
             key={i}
             className="absolute rounded-full au-twinkle"
             style={{
-              left: `${(2 + rnd() * 96).toFixed(1)}%`,
-              top: `${(4 + rnd() * 90).toFixed(1)}%`,
-              width: size,
-              height: size,
+              left: `${d.left}%`,
+              top: `${d.top}%`,
+              width: d.size,
+              height: d.size,
               background: real ? "#B9A0F8" : "#3A3E58",
-              boxShadow: real ? `0 0 ${size * 2 + 4}px #B9A0F8` : undefined,
-              animationDelay: `${(rnd() * 3).toFixed(2)}s`,
+              boxShadow: real ? `0 0 ${d.size * 2 + 4}px #B9A0F8` : undefined,
+              animationDelay: `${d.delay}s`,
             }}
           />
         );

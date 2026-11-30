@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -29,6 +30,9 @@ export type MemberStatus = {
 /** The signed-in member, or null. Deduplicated per request. */
 export const getMemberStatus = cache(async (): Promise<MemberStatus | null> => {
   if (!isSupabaseConfigured()) return null;
+  // Session checks compare token expiry to the current time, so they must
+  // only run at request time, never in a prerender/prefetch pass.
+  await connection();
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) return null;
