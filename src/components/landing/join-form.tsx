@@ -33,7 +33,7 @@ export function JoinForm() {
   const biasTag = bias ? `${memberName(bias)!.toUpperCase()} BIASED` : "NO BIAS YET";
   const err = state.fieldErrors ?? {};
 
-  if (state.ok && state.message === "check-email") {
+  if (state.status === "check-email") {
     return (
       <div className="au-paper relative rounded-lg bg-paper text-night p-6 sm:p-10 flex flex-col gap-4 shadow-[0_30px_60px_rgba(0,0,0,.35)]" role="status">
         <span aria-hidden className="absolute -top-3 left-12 w-[120px] h-[26px] bg-lavender/70 -rotate-3" />

@@ -44,13 +44,14 @@ export async function castColourVote(optionId: string): Promise<{ ok: boolean; e
 }
 
 /** Fan Zone: save a batch of Borahae sends (the server rate-limits). */
-export async function sendBorahae(count: number): Promise<{ ok: boolean; total?: number }> {
+export async function sendBorahae(count: number): Promise<{ ok: boolean; total?: number; capped?: boolean }> {
   if (!isSupabaseConfigured()) return { ok: false };
   const n = Math.max(0, Math.min(10, Math.floor(count)));
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("send_borahae", { p_count: n });
   if (error) return { ok: false };
-  return { ok: true, total: (data as { total: number }).total };
+  const r = data as { total: number; capped: boolean };
+  return { ok: true, total: r.total, capped: r.capped };
 }
 
 /** Fan Zone: all 7 stars lit → OT7 Keeper badge (first time only). */

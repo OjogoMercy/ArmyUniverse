@@ -9,6 +9,8 @@ import { MEMBERS, PLANETS } from "@/lib/constants";
 
 export type FormState = {
   ok?: boolean;
+  /** Sign-up finished but the email must be confirmed first. */
+  status?: "check-email";
   message?: string;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
@@ -93,7 +95,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   // Email confirmation off → signed in straight away.
   if (data.session) redirect("/home");
 
-  return { ok: true, message: "check-email", values };
+  return { ok: true, status: "check-email", values };
 }
 
 export async function logIn(_prev: FormState, formData: FormData): Promise<FormState> {

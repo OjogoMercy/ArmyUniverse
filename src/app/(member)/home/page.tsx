@@ -56,7 +56,7 @@ async function HomeContent() {
 
   // Song Wars state for the lineup + progress checklist.
   const swRound = sw?.rounds.find((r) => r.round_no === sw.tournament.current_round);
-  const swLive = Boolean(sw && sw.tournament.status === "live" && swRound?.status === "live");
+  const swLive = sw?.tournament.phase === "voting" && Boolean(swRound);
   const swMatches = swLive && sw && swRound ? sw.matches.filter((m) => m.round_no === swRound.round_no) : [];
   const swVotedRound = swMatches.some((m) => m.my_pick);
   const swNext = swMatches.find((m) => !m.my_pick) ?? swMatches[0];
@@ -87,18 +87,16 @@ async function HomeContent() {
       .filter(Boolean)
       .join(" ✦ ") + " ✦";
 
-  const swLabel = swLive
-    ? "LIVE NOW"
-    : sw?.tournament.status === "scheduled"
-      ? "STARTS SOON"
-      : sw?.tournament.status === "closed"
-        ? "CHAMPION CROWNED"
-        : sw?.tournament.status === "paused"
-          ? "BACK SOON"
-          : sw
-            ? "BETWEEN ROUNDS"
-            : "NEXT SEASON";
-  const champion = sw?.tournament.status === "closed" ? songTitle(sw.matches.find((m) => m.round_no === sw.tournament.rounds)?.winner ?? null) : "";
+  const SW_LABEL: Record<string, string> = {
+    voting: "LIVE NOW",
+    scheduled: "STARTS SOON",
+    complete: "CHAMPION CROWNED",
+    paused: "BACK SOON",
+    between_rounds: "BETWEEN ROUNDS",
+    awaiting_admin: "NEXT ROUND SOON",
+  };
+  const swLabel = sw ? SW_LABEL[sw.tournament.phase] ?? "NEXT SEASON" : "NEXT SEASON";
+  const champion = sw?.tournament.phase === "complete" ? songTitle(sw.matches.find((m) => m.round_no === sw.tournament.rounds)?.winner ?? null) : "";
 
   return (
     <main>
@@ -149,7 +147,7 @@ async function HomeContent() {
       />
 
       {/* THE UNIVERSE TONIGHT + COLOUR */}
-      <section aria-label="The shared universe" className="mx-auto max-w-[1280px] px-4 sm:px-8 pb-10 flex flex-col lg:flex-row gap-4">
+      <section aria-label="The shared universe" data-universe-scope className="mx-auto max-w-[1280px] px-4 sm:px-8 pb-10 flex flex-col lg:flex-row gap-4">
         <div
           className="relative overflow-hidden lg:flex-[2_1_0] rounded-[28px] bg-deep border border-line min-h-[220px] sm:min-h-[280px] flex items-end p-6 sm:p-8"
           style={{ ["--u-default" as string]: uColour.hex }}

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { fieldSize, roundName } from "@/lib/song-wars";
 import { levelName } from "@/lib/trivia";
+import { ImageCleanup } from "./cleanup";
 
 export const metadata: Metadata = { title: "Schedule" };
 
@@ -29,6 +30,7 @@ export default function SchedulePage() {
       <Suspense fallback={<div className="h-96 rounded-2xl bg-surface animate-pulse" aria-busy="true" />}>
         <Agenda />
       </Suspense>
+      <ImageCleanup />
     </div>
   );
 }
@@ -40,7 +42,7 @@ async function Agenda() {
   const end = addDays(today, DAYS);
   const [{ data: sets }, { data: tournaments }, { data: polls }] = await Promise.all([
     supabase.from("trivia_daily_sets").select("community_day, difficulty, source, paused").gte("community_day", today).lt("community_day", end),
-    supabase.from("tournaments").select("id, title, status, rounds, tournament_rounds(round_no, opens_at, closes_at, status)").in("status", ["scheduled", "live", "paused"]),
+    supabase.from("tournaments").select("id, title, status, rounds, tournament_rounds(round_no, opens_at, closes_at, status, held)").in("status", ["scheduled", "live", "paused"]),
     supabase.from("polls").select("id, title, status, opens_at, closes_at").eq("kind", "standard").in("status", ["scheduled", "live", "paused"]),
   ]);
 
@@ -65,13 +67,13 @@ async function Agenda() {
   }
 
   // Song Wars: each round open → close.
-  type Round = { round_no: number; opens_at: string; closes_at: string; status: string };
+  type Round = { round_no: number; opens_at: string; closes_at: string; status: string; held: boolean };
   const liveWindows: { day: string; title: string }[] = [];
   for (const t of tournaments ?? []) {
     const size = 2 ** t.rounds;
     for (const r of (t.tournament_rounds as Round[]) ?? []) {
       if (r.status === "closed") continue;
-      const heldBack = new Date(r.opens_at).getFullYear() > 2100;
+      const heldBack = r.held;
       const open = heldBack ? null : watDay(r.opens_at);
       const close = watDay(r.closes_at);
       const label = roundName(fieldSize(size, r.round_no));

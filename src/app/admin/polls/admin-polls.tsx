@@ -91,7 +91,8 @@ function PollForm({ poll, categories, done }: { poll: AdminPoll | null; categori
   const [uploading, setUploading] = useState<number | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const fileFor = useRef(0);
-  const locked = (poll?.total ?? 0) > 0;
+  // Options are editable only before the poll opens and before any vote (the database enforces this too).
+  const locked = Boolean(poll && (poll.total > 0 || !(poll.status === "draft" || poll.status === "scheduled")));
   const canPublish = !poll || poll.status === "draft" || poll.status === "scheduled";
 
   const pickImage = async (f: File | undefined) => {
@@ -155,7 +156,9 @@ function PollForm({ poll, categories, done }: { poll: AdminPoll | null; categori
       <ContentImageField folder="polls" label="Cover image" compact initialPath={cover.path} initialAlt={cover.alt} pathName="cover_image_path" altName="cover_image_alt" onChange={(p, a) => setCover({ path: p, alt: a })} />
 
       <fieldset className="flex flex-col gap-2" disabled={locked}>
-        <legend className={`${label} mb-1.5`}>Answer options {locked && <span className="font-normal text-rose">· locked: votes already cast</span>}</legend>
+        <legend className={`${label} mb-1.5`}>
+          Answer options {locked && <span className="font-normal text-rose">· locked: {poll && poll.total > 0 ? "votes already cast" : "the poll is already open"}</span>}
+        </legend>
         <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="sr-only" tabIndex={-1} aria-label="Option image file" onChange={(e) => pickImage(e.target.files?.[0])} />
         {options.map((o, i) => {
           const img = publicImageUrl("content-images", o.image_path);
@@ -186,6 +189,7 @@ function PollForm({ poll, categories, done }: { poll: AdminPoll | null; categori
         )}
       </fieldset>
 
+      {(!poll || canPublish) && (
       <div className="flex flex-col gap-2">
         <span className={label}>Voting opens</span>
         <div role="radiogroup" aria-label="Voting opens" className="grid grid-cols-2 gap-1 p-1 rounded-xl border border-line bg-night">
@@ -201,7 +205,11 @@ function PollForm({ poll, categories, done }: { poll: AdminPoll | null; categori
             <input type="time" aria-label="Opens at (WAT)" value={opens.time} onChange={(e) => setOpens({ ...opens, time: e.target.value })} className={input} />
           </div>
         )}
+        {poll?.status === "scheduled" && !openLater && (
+          <span className="text-[12px] text-lavender">Saving without an opening time moves this poll back to draft.</span>
+        )}
       </div>
+      )}
       <div className="flex flex-col gap-2">
         <span className={label}>Voting closes (WAT)</span>
         <div className="grid grid-cols-2 gap-2">
@@ -220,7 +228,7 @@ function PollForm({ poll, categories, done }: { poll: AdminPoll | null; categori
           </button>
         )}
         <button type="button" disabled={pending || uploading !== null} onClick={() => submit(false)} className="min-h-12 px-5 rounded-full border border-line-3 font-semibold cursor-pointer disabled:opacity-60">
-          {poll && !canPublish ? "Save changes" : "Save as draft"}
+          {!poll || poll.status === "draft" ? "Save as draft" : "Save changes"}
         </button>
       </div>
     </form>

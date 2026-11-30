@@ -28,6 +28,7 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
   const [sent, setSent] = useState(saved?.borahaeTotal ?? 0);
   const [hearts, setHearts] = useState<{ id: number; left: number }[]>([]);
   const [badgeMsg, setBadgeMsg] = useState("");
+  const [capped, setCapped] = useState(false);
   const nextId = useRef(0);
   const pendingSends = useRef(0);
   const ot7Saved = useRef(Boolean(saved?.ot7Done));
@@ -41,10 +42,32 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
       if (!n) return;
       pendingSends.current -= n;
       const r = await saveBorahae(n);
-      // Server total + taps not uploaded yet (sends over the rate limit are dropped server-side).
-      if (r.ok && typeof r.total === "number") setSent(r.total + pendingSends.current);
+      if (r.ok && typeof r.total === "number") {
+        if (r.capped) {
+          pendingSends.current = 0; // anything beyond today's limit isn't counted
+          setCapped(true);
+        }
+        // Server total + taps not uploaded yet.
+        setSent(r.total + pendingSends.current);
+      }
     }, 1200);
-    return () => clearInterval(iv);
+    // Leaving the page (or the tab going to the background) sends what's left.
+    const flush = () => {
+      const n = Math.min(10, pendingSends.current);
+      if (n) {
+        pendingSends.current -= n;
+        void saveBorahae(n);
+      }
+    };
+    const onHide = () => document.visibilityState === "hidden" && flush();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
   }, [saved]);
 
   // All 7 lit → OT7 Keeper (first time only).
@@ -58,8 +81,12 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
 
   const sendBorahae = () => {
     const id = ++nextId.current;
-    if (saved) pendingSends.current += 1;
-    setSent((n) => n + 1);
+    if (saved && !capped) {
+      pendingSends.current += 1;
+      setSent((n) => n + 1);
+    } else if (!saved) {
+      setSent((n) => n + 1);
+    }
     setHearts((h) => [...h.slice(-7), { id, left: 20 + Math.round(Math.random() * 90) }]);
     setTimeout(() => setHearts((h) => h.filter((x) => x.id !== id)), 1200);
   };
@@ -134,6 +161,11 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
         </div>
         <span className="display text-[48px] leading-none" aria-live="polite">{sent}</span>
         <span className="eyebrow">{saved ? "SENT BY YOU · ALL TIME" : "SENT BY YOU"}</span>
+        {capped && (
+          <span role="status" className="text-[13px] font-semibold">
+            That’s today’s 300. Your hearts still float, and the count picks up again tomorrow.
+          </span>
+        )}
       </div>
     </div>
   );

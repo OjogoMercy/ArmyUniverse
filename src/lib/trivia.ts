@@ -15,6 +15,8 @@ export type AttemptView = {
   difficulty: number;
   scored: boolean;
   finished: boolean;
+  /** Left unfinished on an earlier day: no Stardust, not on the chart. */
+  abandoned?: boolean;
   index: number;
   score: number;
   correct: number;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { castColourVote } from "@/app/actions/member";
 import { Lightstick } from "@/components/art";
 import { universeColour, UNIVERSE_COLOURS } from "@/lib/community";
@@ -13,16 +13,21 @@ export function ColourVote({ options, myOption, current }: { options: Option[]; 
   const [pick, setPick] = useState<string | null>(myOption);
   const [pending, start] = useTransition();
   const [err, setErr] = useState("");
+  const root = useRef<HTMLDivElement>(null);
 
   const vote = (o: Option) => {
     const prev = pick;
     setPick(o.slug);
     setErr("");
-    document.documentElement.style.setProperty("--u-colour", universeColour(o.slug).hex);
+    // Preview on this section only (the universe card reads --u-colour).
+    root.current?.closest<HTMLElement>("[data-universe-scope]")?.style.setProperty("--u-colour", universeColour(o.slug).hex);
     start(async () => {
       const r = await castColourVote(o.id);
       if (!r.ok) {
         setPick(prev);
+        const scope = root.current?.closest<HTMLElement>("[data-universe-scope]");
+        if (prev) scope?.style.setProperty("--u-colour", universeColour(prev).hex);
+        else scope?.style.removeProperty("--u-colour");
         setErr(r.error ?? "That didn't work.");
       }
     });
@@ -33,7 +38,7 @@ export function ColourVote({ options, myOption, current }: { options: Option[]; 
     : `This week the universe glows ${universeColour(current).name.toLowerCase()}. Tap a lightstick to pick next week’s.`;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={root} className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <span className="text-[18px] font-semibold">Sync next week’s colour</span>
         <span className="text-[14px] text-muted" role="status">{err || msg}</span>

@@ -14,14 +14,18 @@ const LETTERS = ["A", "B", "C", "D"];
 const CHIPS = ["#B9A0F8", "#829BFF", "#E9A7C7", "#F2EFEA"];
 const WORD = "BORAHAE";
 
+/** First level still playable today (skipping any just finished). */
+function nextLevel(today: TriviaToday, alsoPlayed?: number) {
+  const avail = today.available ?? [];
+  const played = new Set(today.played_today.map((p) => p.difficulty));
+  if (alsoPlayed) played.add(alsoPlayed);
+  return [1, 2, 3].find((d) => avail.includes(d) && !played.has(d)) ?? 1;
+}
+
 export function TriviaGame({ today }: { today: TriviaToday }) {
   const [view, setView] = useState<AttemptView | null>(today.active);
   const [streak, setStreak] = useState(today.streak);
-  const played = today.played_today;
-  const [level, setLevel] = useState<number>(() => {
-    const avail = today.available ?? [];
-    return [1, 2, 3].find((d) => avail.includes(d) && !played.some((p) => p.difficulty === d)) ?? 1;
-  });
+  const [level, setLevel] = useState<number>(() => nextLevel(today));
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
@@ -49,7 +53,16 @@ export function TriviaGame({ today }: { today: TriviaToday }) {
             onFinished={(v) => typeof v.streak === "number" && setStreak(v.streak)}
           />
         )}
-        {phase === "done" && view && <DonePanel view={view} streak={streak} reset={() => setView(null)} />}
+        {phase === "done" && view && (
+          <DonePanel
+            view={view}
+            streak={streak}
+            reset={() => {
+              setLevel(nextLevel(today, view.difficulty));
+              setView(null);
+            }}
+          />
+        )}
       </section>
       <aside className="w-full lg:w-[360px] shrink-0 flex flex-col gap-4">
         <Bracelet streak={streak} />

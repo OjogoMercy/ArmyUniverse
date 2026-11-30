@@ -44,6 +44,9 @@ export function TournamentBuilder({ initial, categories, isNew }: { initial: Tou
 
   const size = 2 ** d.rounds;
   const startsAt = watToIso(date, time);
+  // Compared at render using the time the builder was opened; the database re-checks on publish.
+  const [openedAt] = useState(() => Date.now());
+  const startInPast = Boolean(startsAt && new Date(startsAt).getTime() <= openedAt);
   const payload = (): TournamentDraft => ({ ...d, starts_at: startsAt });
   const missingArt = d.songs.slice(0, size).filter((s) => !s.artwork_path).length;
   const checks = [
@@ -59,9 +62,15 @@ export function TournamentBuilder({ initial, categories, isNew }: { initial: Tou
       note: missingArt === 0 ? "Every bracket song has artwork" : "Optional: initials tiles are used instead",
     },
     {
-      ok: startNow || startsAt ? "ok" : "no",
-      label: startNow || startsAt ? "Schedule set" : "No start date",
-      note: startNow ? "Voting starts when you publish" : startsAt ? `Starts ${formatWat(startsAt)} WAT` : "Pick a start date and time",
+      ok: startNow || (startsAt && !startInPast) ? "ok" : "no",
+      label: startNow ? "Schedule set" : !startsAt ? "No start date" : startInPast ? "Start time has passed" : "Schedule set",
+      note: startNow
+        ? "Voting starts when you publish"
+        : !startsAt
+          ? "Pick a start date and time"
+          : startInPast
+            ? "Pick a later start, or choose “Start voting now”"
+            : `Starts ${formatWat(startsAt)} WAT`,
     },
   ] as const;
   const canPublish = checks.every((c) => c.ok !== "no");

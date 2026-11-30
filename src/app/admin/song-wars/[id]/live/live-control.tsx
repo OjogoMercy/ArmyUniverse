@@ -51,7 +51,8 @@ export function LiveControl({ board, stats }: { board: SwBoard; stats: SwStats }
   const shownRound = cur?.round_no ?? 1;
   const field = fieldSize(t.size, shownRound);
   const name = roundName(field);
-  const waiting = t.status === "live" && cur?.status === "closed" && next;
+  // Phase is decided by the database (sw_phase).
+  const waiting = (t.phase === "awaiting_admin" || t.phase === "between_rounds") && Boolean(next);
 
   const pill =
     t.status === "live" && !waiting

@@ -19,7 +19,12 @@ export type SwRound = {
   opens_at: string;
   closes_at: string;
   status: "upcoming" | "live" | "closed";
+  /** Waiting for an admin to start it (after a round was ended early). */
+  held: boolean;
 };
+
+/** Decided by the database (sw_phase); the UI never re-derives it. */
+export type SwPhase = "draft" | "scheduled" | "voting" | "paused" | "between_rounds" | "awaiting_admin" | "complete" | "archived";
 
 export type SwMatch = {
   id: string;
@@ -43,6 +48,7 @@ export type SwBoard = {
     cover_image_path: string | null;
     cover_image_alt: string;
     status: SwStatus;
+    phase: SwPhase;
     rounds: number;
     round_hours: number;
     size: number;

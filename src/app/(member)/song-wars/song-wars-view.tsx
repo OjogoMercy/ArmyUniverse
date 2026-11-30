@@ -70,16 +70,17 @@ function Tournament({ board, signedIn }: { board: SwBoard; signedIn: boolean }) 
   const songIndex = useMemo(() => new Map(board.songs.map((s, i) => [s.id, i])), [board.songs]);
   const cur = board.rounds.find((r) => r.round_no === t.current_round) ?? null;
   const next = board.rounds.find((r) => r.round_no === t.current_round + 1) ?? null;
-  const votingOpen = t.status === "live" && cur?.status === "live";
-  const waitingForNext = t.status === "live" && cur?.status === "closed" && next?.status === "upcoming";
-  const nextHeld = waitingForNext && next && new Date(next.opens_at).getTime() - new Date(board.server_now).getTime() > 365 * 86_400_000;
-  const faceRound = votingOpen ? cur!.round_no : t.status === "scheduled" ? 1 : null;
+  // The phase comes from the database; this page only renders it.
+  const votingOpen = t.phase === "voting" && Boolean(cur);
+  const waitingForNext = (t.phase === "between_rounds" || t.phase === "awaiting_admin") && Boolean(next);
+  const nextHeld = t.phase === "awaiting_admin";
+  const faceRound = votingOpen ? cur!.round_no : t.phase === "scheduled" ? 1 : null;
   const roundMatches = faceRound ? board.matches.filter((m) => m.round_no === faceRound) : [];
 
   const countdownTarget =
-    t.status === "scheduled" ? board.rounds[0]?.opens_at ?? null : votingOpen ? cur!.closes_at : waitingForNext && !nextHeld ? next!.opens_at : null;
+    t.phase === "scheduled" ? board.rounds[0]?.opens_at ?? null : votingOpen ? cur!.closes_at : waitingForNext && !nextHeld ? next!.opens_at : null;
   const countdown = useCountdown(countdownTarget, board.server_now);
-  const countdownLabel = t.status === "scheduled" ? "VOTING OPENS IN" : votingOpen ? "ROUND CLOSES IN" : "NEXT ROUND IN";
+  const countdownLabel = t.phase === "scheduled" ? "VOTING OPENS IN" : votingOpen ? "ROUND CLOSES IN" : "NEXT ROUND IN";
 
   const champion =
     t.status === "closed" ? songs.get(board.matches.find((m) => m.round_no === t.rounds)?.winner ?? "") ?? null : null;
@@ -107,7 +108,7 @@ function Tournament({ board, signedIn }: { board: SwBoard; signedIn: boolean }) 
           {board.rounds.map((r) => {
             const field = fieldSize(t.size, r.round_no);
             const live = r.status === "live" && t.status === "live";
-            const state = r.status === "closed" ? "DONE" : live ? "LIVE" : t.status === "paused" && r.status === "live" ? "PAUSED" : new Date(r.opens_at).getFullYear() > 2100 ? "SOON" : new Date(r.opens_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short" }).toUpperCase();
+            const state = r.status === "closed" ? "DONE" : live ? "LIVE" : t.status === "paused" && r.status === "live" ? "PAUSED" : r.held ? "SOON" : new Date(r.opens_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short" }).toUpperCase();
             return (
               <li key={r.round_no} className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full border font-mono text-[12px] font-semibold tracking-[0.06em] ${live ? "border-lavender text-ink" : r.status === "closed" ? "border-line text-muted" : "border-line text-faint"}`}>
                 <span className={`w-2 h-2 rounded-full ${live ? "bg-lavender au-twinkle" : r.status === "closed" ? "bg-muted" : "border border-line-3"}`} aria-hidden />
@@ -234,13 +235,19 @@ function FaceOff({
   };
   const vote = (songId: string) => {
     if (!signedIn || !votingOpen || pending) return;
-    const prev = pick;
+    const hadLocal = m.id in picks;
+    const prevLocal = picks[m.id];
     setPicks((p) => ({ ...p, [m.id]: songId }));
     setMsg(null);
     start(async () => {
       const r = await castSongVote(m.id, songId);
       if (!r.ok) {
-        setPicks((p) => ({ ...p, [m.id]: prev ?? "" }));
+        setPicks((p) => {
+          const n = { ...p };
+          if (hadLocal) n[m.id] = prevLocal;
+          else delete n[m.id]; // fall back to the server's pick
+          return n;
+        });
         setMsg({ ok: false, text: r.error ?? "Your vote didn't go through." });
       } else if (r.awarded) {
         setMsg({ ok: true, text: `+${r.awarded} Stardust for voting this round ✦` });
