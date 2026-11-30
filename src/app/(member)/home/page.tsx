@@ -15,6 +15,7 @@ import { Photocard, Toploader } from "@/components/photocard";
 import { RaiseLightstick } from "@/components/home/raise-lightstick";
 import { LevelUpMoment } from "@/components/home/level-up";
 import { ColourVote } from "@/components/home/colour-vote";
+import { Atmosphere, ShootingStars } from "@/components/landing/atmosphere";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -100,12 +101,14 @@ async function HomeContent() {
 
   return (
     <main className="relative isolate">
+      <Atmosphere />
       <div className="mood mood-home" aria-hidden />
       <Marquee tone="night" tilt={false} text={marquee} />
       {me.level > me.level_seen && <LevelUpMoment emoji={lvl.emoji} name={lvl.name} unlock={lvl.unlock} />}
 
       {/* HERO */}
-      <section id="top" className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-8 sm:pt-12 pb-8 flex flex-col lg:flex-row lg:items-center gap-10">
+      <section id="top" className="relative mx-auto max-w-[1280px] px-4 sm:px-8 pt-8 sm:pt-12 pb-8 flex flex-col lg:flex-row lg:items-center gap-10">
+        <ShootingStars />
         <div className="lg:flex-[999_1_560px] min-w-0 flex flex-col gap-6">
           <span className="eyebrow font-medium text-muted">WELCOME BACK, ARMY — {dayLabel(me.community_day)}</span>
           <h1 className="m-0 flex flex-col gap-2">

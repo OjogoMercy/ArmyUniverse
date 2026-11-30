@@ -6,6 +6,7 @@ import { StickColourProvider, StickOrb, StickTint } from "@/components/landing/s
 import { LightstickPlayground } from "@/components/landing/playground";
 import { JoinForm } from "@/components/landing/join-form";
 import { FanZone } from "@/components/landing/fan-zone";
+import { Atmosphere, ShootingStars } from "@/components/landing/atmosphere";
 import { getMemberStatus } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,27 +20,28 @@ const FEATURES = [
 export default function LandingPage() {
   return (
     <StickColourProvider>
-      <div className="au-stars relative isolate min-h-dvh overflow-x-clip">
-        <div className="mood mood-home" aria-hidden />
+      <div className="relative isolate min-h-dvh overflow-x-clip">
+        <Atmosphere />
         <SiteHeader />
 
         {/* HERO POSTER */}
-        <section id="top" className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-6 sm:pt-10 pb-14 sm:pb-[72px] flex flex-col lg:flex-row lg:items-center gap-10">
+        <section id="top" className="relative mx-auto max-w-[1280px] px-4 sm:px-8 pt-6 sm:pt-10 pb-14 sm:pb-[72px] flex flex-col lg:flex-row lg:items-center gap-10">
+          <ShootingStars />
           <div className="lg:flex-[999_1_600px] min-w-0 flex flex-col gap-6">
-            <span className="eyebrow font-medium text-muted text-[11px] sm:text-[13px]">EST. BY ARMY, FOR ARMY ✦ FAN-MADE</span>
+            <span className="rise eyebrow font-medium text-muted text-[11px] sm:text-[13px]">EST. BY ARMY, FOR ARMY ✦ FAN-MADE</span>
             <h1 className="m-0 leading-[0.82]">
-              <span className="block display text-[clamp(80px,19vw,210px)] tracking-[-0.065em]">ARMY</span>
-              <span className="flex items-center gap-3 sm:gap-[18px] display text-[clamp(46px,11vw,132px)] tracking-[-0.055em]">
+              <span className="rise block display text-[clamp(80px,19vw,210px)] tracking-[-0.065em]" style={{ "--d": "0.08s" } as React.CSSProperties}>ARMY</span>
+              <span style={{ "--d": "0.2s" } as React.CSSProperties} className="rise flex items-center gap-3 sm:gap-[18px] display text-[clamp(46px,11vw,132px)] tracking-[-0.055em]">
                 <span className="serif-i">
                   <StickTint>a</StickTint>
                 </span>
                 UNIVERSE
               </span>
             </h1>
-            <p className="m-0 serif-i text-[clamp(22px,2.6vw,34px)] leading-[1.2] max-w-[620px]">
+            <p className="rise m-0 serif-i text-[clamp(22px,2.6vw,34px)] leading-[1.2] max-w-[620px]" style={{ "--d": "0.34s" } as React.CSSProperties}>
               where every ARMY is a light, and every vote, answer and Borahae makes the universe brighter.
             </p>
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5">
+            <div className="rise flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5" style={{ "--d": "0.46s" } as React.CSSProperties}>
               <Link href="#join" className="inline-flex items-center gap-3 min-h-[60px] pl-2 pr-6 rounded-full bg-ink text-night no-underline font-semibold text-[17px] shadow-[0_10px_30px_rgb(182_154_255/0.35)]">
                 <StickOrb />
                 Get your ARMY ID
@@ -49,7 +51,7 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="lg:flex-[1_1_380px] min-w-0 w-full max-w-[460px] mx-auto lg:mx-0">
+          <div className="rise lg:flex-[1_1_380px] min-w-0 w-full max-w-[460px] mx-auto lg:mx-0" style={{ "--d": "0.3s" } as React.CSSProperties}>
             <LightstickPlayground />
           </div>
         </section>
@@ -58,10 +60,10 @@ export default function LandingPage() {
 
         {/* WHAT'S INSIDE */}
         <section aria-label="What's inside" className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-16 sm:pt-24 pb-10 flex flex-col gap-8">
-          <h2 className="display text-[clamp(40px,5.4vw,72px)] tracking-[-0.045em] leading-[0.95]">
+          <h2 className="reveal display text-[clamp(40px,5.4vw,72px)] tracking-[-0.045em] leading-[0.95]">
             Inside the <span className="serif-i text-lavender">universe</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-start">
+          <div className="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-start">
             {FEATURES.map((f) => (
               <Link
                 key={f.href}
@@ -82,7 +84,7 @@ export default function LandingPage() {
         </section>
 
         {/* JOIN */}
-        <section id="join" className="scroll-mt-4 mx-auto max-w-[1280px] px-4 sm:px-8 py-14 sm:py-[72px]">
+        <section id="join" className="reveal scroll-mt-4 mx-auto max-w-[1280px] px-4 sm:px-8 py-14 sm:py-[72px]">
           <Suspense fallback={<JoinForm />}>
             <JoinOrWelcome />
           </Suspense>
@@ -90,12 +92,14 @@ export default function LandingPage() {
 
         {/* FAN ZONE */}
         <section id="fanzone" className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-10 pb-20 sm:pb-24 flex flex-col gap-8">
-          <h2 className="display text-[clamp(40px,5.4vw,72px)] tracking-[-0.045em] leading-[0.95]">
+          <h2 className="reveal display text-[clamp(40px,5.4vw,72px)] tracking-[-0.045em] leading-[0.95]">
             Fan <span className="serif-i text-rose">zone</span>
           </h2>
+          <div className="reveal">
           <Suspense fallback={<FanZone />}>
             <SavedFanZone />
           </Suspense>
+          </div>
         </section>
 
         <footer className="border-t border-line">

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { LIGHTSTICK_COLOURS } from "@/lib/constants";
-import { Lightstick, MiniStick } from "@/components/art";
+import { MiniStick } from "@/components/art";
 import { useStickColour } from "./stick-colour";
+import { LiveLightstick } from "./live-lightstick";
 
 /** "Your lightstick" playground from the landing hero. Local state only. */
 export function LightstickPlayground() {
@@ -29,9 +30,7 @@ export function LightstickPlayground() {
 
       <span className="self-start eyebrow text-muted">Your lightstick</span>
 
-      <div className="au-glow">
-        <Lightstick color={hex} width={80} detailed glow="strong" title="Glowing lightstick" />
-      </div>
+      <LiveLightstick color={hex} />
 
       <div role="group" aria-label="Lightstick colour" className="flex flex-wrap justify-center gap-2">
         {LIGHTSTICK_COLOURS.map((c) => {
