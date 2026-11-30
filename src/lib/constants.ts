@@ -27,14 +27,15 @@ export const PLANETS = [
 ] as const;
 export type PlanetSlug = (typeof PLANETS)[number]["slug"];
 
+// Photos live in /public. File names are case-sensitive once deployed.
 export const MEMBERS = [
-  { slug: "rm", name: "RM" },
-  { slug: "jin", name: "Jin" },
-  { slug: "suga", name: "SUGA" },
-  { slug: "j-hope", name: "j-hope" },
-  { slug: "jimin", name: "Jimin" },
-  { slug: "v", name: "V" },
-  { slug: "jung-kook", name: "Jung Kook" },
+  { slug: "rm", name: "RM", photo: "/RM.jpg" },
+  { slug: "jin", name: "Jin", photo: "/jin.jpg" },
+  { slug: "suga", name: "SUGA", photo: "/suga.jpg" },
+  { slug: "j-hope", name: "j-hope", photo: "/jhope.jpg" },
+  { slug: "jimin", name: "Jimin", photo: "/jimin.jpg" },
+  { slug: "v", name: "V", photo: "/v.jpg" },
+  { slug: "jung-kook", name: "Jung Kook", photo: "/jungkook.jpg" },
 ] as const;
 export type MemberSlug = (typeof MEMBERS)[number]["slug"];
 

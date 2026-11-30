@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { saveStudio, type StudioInput } from "@/app/actions/profile";
 import { CHARMS, DecoratedCard, EFFECTS, ORBS, STICKERS, StudioLightstick } from "@/components/studio-art";
 import { levelInfo, memberName, MEMBERS, planetBySlug, REWARDS } from "@/lib/constants";
@@ -210,11 +211,26 @@ export function Studio({ data, me }: { data: ProfileData; me: Me }) {
                   onClick={() => pickMember(m.slug)}
                   aria-label={m.name + (isB ? ", your bias" : isW ? ", your bias wrecker" : "")}
                   aria-pressed={isB || isW}
-                  className={`relative aspect-[3/4] rounded-xl border-2 flex flex-col justify-between p-2 cursor-pointer ${isB ? "bg-rose text-night border-rose" : isW ? "bg-surface border-blue" : "bg-surface border-line"}`}
+                  className={`relative aspect-[3/4] rounded-xl border-2 cursor-pointer text-white ${isB ? "border-rose shadow-[0_8px_24px_rgb(242_139_197/0.45)]" : isW ? "border-blue shadow-[0_8px_24px_rgb(114_184_255/0.35)]" : "border-line"}`}
                   style={{ transform: `rotate(${i % 2 ? "1.5deg" : "-1.5deg"})` }}
                 >
-                  <span className="font-mono text-[9px]">PC 0{i + 1}</span>
-                  <span className="text-[13px] font-bold leading-tight">{m.name}</span>
+                  {/* Photo + scrim are clipped separately so the BIAS/WRECKER tag can sit outside the card edge. */}
+                  <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[10px] bg-surface">
+                    <Image src={m.photo} alt="" fill sizes="(min-width: 640px) 120px, 25vw" className="object-cover object-top" />
+                    <span
+                      className={`absolute inset-0 ${
+                        isB
+                          ? "bg-[linear-gradient(180deg,rgb(242_139_197/0.15)_30%,rgb(184_60_130/0.92))]"
+                          : isW
+                            ? "bg-[linear-gradient(180deg,rgb(114_184_255/0.12)_30%,rgb(30_60_120/0.9))]"
+                            : "bg-[linear-gradient(180deg,rgb(23_21_46/0.25),transparent_25%,transparent_50%,rgb(23_21_46/0.9))]"
+                      }`}
+                    />
+                  </span>
+                  <span className="relative h-full flex flex-col justify-between p-2">
+                    <span className="font-mono text-[9px] [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">PC 0{i + 1}</span>
+                    <span className="text-[13px] font-bold leading-tight [text-shadow:0_1px_4px_rgb(0_0_0/0.6)]">{m.name}</span>
+                  </span>
                   {(isB || isW) && (
                     <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-semibold text-night whitespace-nowrap ${isB ? "bg-ink" : "bg-blue"}`}>{isB ? "BIAS ♥" : "WRECKER"}</span>
                   )}
