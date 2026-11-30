@@ -3,7 +3,7 @@
 A fan-made home for ARMY: Song Wars, daily trivia, sealed polls and a photocard ARMY ID.
 Mobile-first website built with **Next.js 16** (App Router, Cache Components) and **Supabase**.
 
-Product spec: [`docs/PRD.md`](docs/PRD.md). Work is delivered in 5 scopes; **Scope 1 (foundation) is in place.**
+Product spec: [`docs/PRD.md`](docs/PRD.md). Work is delivered in 5 scopes; **Scopes 1–4 are built** (foundation, Song Wars, Daily Trivia, Sealed Polls). Scope 5 (Home lineup + Profile studio + Fan Zone saving + admin schedule) is next.
 
 ## Run it locally
 
@@ -54,7 +54,13 @@ npx supabase db push --db-url "<session pooler connection string>"
 - **Images** (PRD §4.9): members set a profile picture on `/me` (camera or gallery on phones); admins attach cover images to categories. Images are resized in the browser (avatars 512px square, content ≤1600px, WebP) and stored in Supabase Storage buckets `avatars` and `content-images`. Reuse `ContentImageField` from `src/components/image-picker.tsx` in any admin form.
 - Row Level Security on every table; Stardust can only be awarded by database functions
 
-Song Wars, Trivia, Polls and Profile pages are placeholders until Scopes 2–5.
+## Scopes 2–4
+
+- **Song Wars** (`/song-wars`, admin `/admin/song-wars`): 4-step tournament builder (details, songs + artwork, rounds & WAT schedule, seeded matchups), Live control (pause/resume, end round, start next, live % switch, KPIs, votes-per-hour, control log), member face-off voting with sealed scores, receipt, and bracket (round tabs on phones, full bracket on desktop). Rounds advance automatically (pg_cron every minute, and on every read). Ties go to the higher seed. +2 Stardust once per round voted.
+- **Daily Trivia** (`/trivia`, admin `/admin/trivia`, `/admin/trivia/schedule`): question bank with explanations, difficulty, category, images, CSV import; daily sets scheduled per day/level or auto-drawn; server-timed 15s questions (answers never reach the browser early); one scored set per day, practice for other levels; BORAHAE bracelet, weekly chart, badges and Halo/Moon unlocks.
+- **Sealed Polls** (`/polls`, admin `/admin/polls`): raise topics with cover/option images and open/close times; one final vote per member; admins see totals and voter nicknames but nobody can read an individual's choice; pause, close, reopen, announce winner, CSV export, archive. The three design ballots are seeded as drafts.
+
+The Profile page (`/me`) has profile pictures; the photocard studio arrives in Scope 5.
 
 ## Project layout
 

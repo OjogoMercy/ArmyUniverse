@@ -284,7 +284,7 @@ export function LiveControl({ board, stats }: { board: SwBoard; stats: SwStats }
                     <span className="font-mono text-[12px] w-9">{m.tot ? `${m.pb}%` : "—"}</span>
                   </div>
                   <span className={`col-start-2 sm:col-start-auto truncate ${!aLead && m.tot ? "font-semibold" : "text-muted"}`}>{sb?.title}</span>
-                  <span className="font-mono text-[13px] text-muted">{m.tot.toLocaleString("en-US")} votes</span>
+                  <span className="font-mono text-[13px] text-muted">{m.tot.toLocaleString("en-US")} {m.tot === 1 ? "vote" : "votes"}</span>
                   <span className={`justify-self-start sm:justify-self-end px-2.5 py-1 rounded-full text-[12px] font-semibold ${decided ? "bg-ok-bg text-blue" : close ? "bg-err-bg text-rose" : "bg-raised text-muted"}`}>
                     {decided ? `${decided} advances` : m.tot === 0 ? "No votes yet" : close ? "Close race" : "Clear lead"}
                   </span>

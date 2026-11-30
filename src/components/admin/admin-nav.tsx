@@ -24,11 +24,11 @@ const SECTIONS: { title: string; items: Item[] }[] = [
   {
     title: "Trivia",
     items: [
-      { label: "Question bank", soon: true },
-      { label: "Daily quizzes", soon: true },
+      { label: "Question bank", href: "/admin/trivia", match: (p) => p === "/admin/trivia" },
+      { label: "Daily quizzes", href: "/admin/trivia/schedule" },
     ],
   },
-  { title: "Community", items: [{ label: "Polls", soon: true }] },
+  { title: "Community", items: [{ label: "Polls", href: "/admin/polls" }] },
   {
     title: "Content",
     items: [

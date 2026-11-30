@@ -17,7 +17,7 @@ export default function HomePage() {
       <Marquee
         tone="night"
         tilt={false}
-        text="DAILY CHECK-IN RESETS AT MIDNIGHT (WAT) ✦ RAISE YOUR LIGHTSTICK FOR +5 STARDUST ✦ SONG WARS, TRIVIA AND POLLS ARE ON THEIR WAY ✦ BORAHAE ✦"
+        text="DAILY CHECK-IN RESETS AT MIDNIGHT (WAT) ✦ RAISE YOUR LIGHTSTICK FOR +5 STARDUST ✦ FIVE TRIVIA QUESTIONS A DAY ✦ SEAL YOUR BALLOTS ✦ SONG WARS ✦ BORAHAE ✦"
       />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent />
@@ -112,7 +112,7 @@ async function HomeContent() {
           <h2 className="display text-[clamp(36px,5vw,64px)] leading-[0.95]">
             Today’s <span className="serif-i text-lavender">lineup</span>
           </h2>
-          <span className="eyebrow text-muted">OPENING SOON</span>
+          <span className="eyebrow text-muted">3 THINGS WAITING FOR YOU</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
@@ -121,7 +121,7 @@ async function HomeContent() {
             { href: "/polls", k: "SEALED POLLS", t: "Shape what we do next.", bg: "bg-blue text-night" },
           ].map((c) => (
             <Link key={c.href} href={c.href} className={`au-lift ${c.bg} rounded-[22px] p-5 min-h-[140px] flex flex-col justify-between no-underline`}>
-              <span className="eyebrow">{c.k} · SOON</span>
+              <span className="eyebrow">{c.k}</span>
               <span className="display text-[26px] leading-[0.95]">{c.t}</span>
             </Link>
           ))}
