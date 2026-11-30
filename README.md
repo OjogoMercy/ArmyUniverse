@@ -51,6 +51,7 @@ npx supabase db push --db-url "<session pooler connection string>"
 - Home (first version): greeting, chips, photocard, **daily check-in** ("Raise my lightstick"), level-up moment, live "universe tonight" count
 - **Stardust engine** in Postgres: idempotent ledger, 6 levels, level unlocks, check-in streak bonuses (day 3 / day 7), profile-completion award
 - Admin Control Centre shell (sidebar → drawer on phones) and **Categories** manager (create, edit, reorder, archive, delete), with an admin action log
+- **Images** (PRD §4.9): members set a profile picture on `/me` (camera or gallery on phones); admins attach cover images to categories. Images are resized in the browser (avatars 512px square, content ≤1600px, WebP) and stored in Supabase Storage buckets `avatars` and `content-images`. Reuse `ContentImageField` from `src/components/image-picker.tsx` in any admin form.
 - Row Level Security on every table; Stardust can only be awarded by database functions
 
 Song Wars, Trivia, Polls and Profile pages are placeholders until Scopes 2–5.

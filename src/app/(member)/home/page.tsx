@@ -7,6 +7,7 @@ import { Marquee } from "@/components/chrome";
 import { Photocard, Toploader } from "@/components/photocard";
 import { RaiseLightstick } from "@/components/home/raise-lightstick";
 import { LevelUpMoment } from "@/components/home/level-up";
+import { publicImageUrl } from "@/lib/images";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -79,6 +80,7 @@ async function HomeContent() {
               planet={me.planet}
               tagRight={`No. ${formatArmyNo(me.army_no)}`}
               subtitle={`planet ${planet.name.toLowerCase()} · since ${since}`}
+              photoUrl={publicImageUrl("avatars", me.avatar_path)}
             />
             <span aria-hidden className="absolute -right-4 top-10 px-2.5 py-1.5 rounded-lg bg-rose text-night font-mono text-[11px] font-semibold tracking-[0.1em] rotate-6">
               {lvl.emoji} LV {lvl.level}

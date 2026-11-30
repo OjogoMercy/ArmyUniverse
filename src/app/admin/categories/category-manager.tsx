@@ -1,7 +1,10 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import Image from "next/image";
 import { CATEGORY_KINDS, type CategoryKind } from "@/lib/constants";
+import { publicImageUrl } from "@/lib/images";
+import { ContentImageField } from "@/components/image-picker";
 import {
   createCategory,
   deleteCategory,
@@ -19,6 +22,8 @@ export type Category = {
   sort_order: number;
   is_archived: boolean;
   updated_at: string;
+  image_path: string | null;
+  image_alt: string;
 };
 
 const inputCls =
@@ -60,6 +65,8 @@ function Fields({ initial, state, idPrefix }: { initial?: Partial<Category>; sta
         </div>
         {err.kind && <span className="text-[13px] text-rose">{err.kind}</span>}
       </fieldset>
+      <ContentImageField folder="categories" label="Cover image" initialPath={initial?.image_path} initialAlt={initial?.image_alt} />
+      {(err.image_path || err.image_alt) && <span className="text-[13px] text-rose">{err.image_path ?? err.image_alt}</span>}
     </>
   );
 }
@@ -133,6 +140,15 @@ function Row({ cat, first, last }: { cat: Category; first: boolean; last: boolea
   return (
     <li className={`rounded-2xl border border-line p-4 ${cat.is_archived ? "bg-night opacity-70" : "bg-surface"}`} aria-busy={pending}>
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        {cat.image_path && (
+          <Image
+            src={publicImageUrl("content-images", cat.image_path)!}
+            alt={cat.image_alt || ""}
+            width={96}
+            height={54}
+            className="w-24 h-[54px] rounded-lg object-cover border border-line shrink-0"
+          />
+        )}
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[16px] font-semibold">{cat.name}</span>

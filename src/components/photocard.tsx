@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Planet } from "./art";
 import { planetBySlug } from "@/lib/constants";
 
@@ -9,6 +10,8 @@ type PhotocardProps = {
   tagRight?: string;
   holo?: boolean;
   size?: "lg" | "md" | "sm";
+  /** Profile picture URL; the planet art is shown when absent. */
+  photoUrl?: string | null;
 };
 
 const SIZES = {
@@ -26,6 +29,7 @@ export function Photocard({
   tagRight,
   holo = true,
   size = "lg",
+  photoUrl = null,
 }: PhotocardProps) {
   const p = planetBySlug(planet);
   const s = SIZES[size];
@@ -41,9 +45,18 @@ export function Photocard({
         {size !== "sm" && <span>{tagLeft}</span>}
         {tagRight && <span className="truncate">{tagRight}</span>}
       </div>
-      <div className="flex justify-center items-center flex-1">
-        <Planet c1={p.c1} c2={p.c2} size={s.art} outline={false} shine />
-      </div>
+      {photoUrl ? (
+        <div className="relative flex-1 my-2 rounded-[10px] overflow-hidden">
+          <Image src={photoUrl} alt={`${nickname}’s profile picture`} fill sizes={`${s.w}px`} className="object-cover" />
+          <span className="absolute right-1.5 bottom-1.5 rounded-full bg-night/80 p-0.5" aria-hidden>
+            <Planet c1={p.c1} c2={p.c2} size={size === "sm" ? 16 : 28} outline={false} />
+          </span>
+        </div>
+      ) : (
+        <div className="flex justify-center items-center flex-1">
+          <Planet c1={p.c1} c2={p.c2} size={s.art} outline={false} shine />
+        </div>
+      )}
       <div className="flex flex-col gap-0.5 min-w-0">
         <span className="display leading-tight [overflow-wrap:anywhere]" style={{ fontSize: s.name }}>
           {nickname}

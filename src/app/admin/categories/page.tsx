@@ -29,7 +29,7 @@ async function Categories() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name, description, kind, sort_order, is_archived, updated_at")
+    .select("id, name, description, kind, sort_order, is_archived, updated_at, image_path, image_alt")
     .order("sort_order")
     .order("name");
 

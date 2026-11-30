@@ -15,6 +15,7 @@ export type MemberStatus = {
   planet: string;
   bias: string | null;
   wrecker: string | null;
+  avatar_path: string | null;
   role: "member" | "admin";
   lifetime_stardust: number;
   level: number;

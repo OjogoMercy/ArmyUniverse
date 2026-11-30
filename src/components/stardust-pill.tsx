@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getMemberStatus } from "@/lib/dal";
 import { COLORS, levelInfo, nextLevel } from "@/lib/constants";
 import { Lightstick } from "./art";
+import { Avatar } from "./avatar";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 /** Header pill: lightstick + nickname + level + Stardust, with a ring
@@ -51,7 +52,11 @@ export async function StardustPill() {
             strokeDashoffset={C * (1 - Math.min(1, Math.max(0, progress)))}
           />
         </svg>
-        <Lightstick color={COLORS.lavender} width={11} />
+        {me.avatar_path ? (
+          <Avatar avatarPath={me.avatar_path} planet={me.planet} nickname={me.nickname} size={30} />
+        ) : (
+          <Lightstick color={COLORS.lavender} width={11} />
+        )}
       </span>
       <span className="hidden sm:inline font-mono text-[12px] font-semibold tracking-[0.06em] uppercase max-w-[14ch] truncate">
         {me.nickname}

@@ -2,12 +2,14 @@
 
 | | |
 |---|---|
-| **Version** | 0.2 (draft) |
+| **Version** | 0.3 (draft) |
 | **Date** | 30 Nov 2026 |
 | **Source design** | `Army Universe.html` (9 screens: Landing, Home, Song Wars, Daily Trivia, Polls, Profile, Admin › Tournament builder, Admin › Live control, Admin › Polls) |
 | **Primary platform** | Responsive website, phones first (not a native app) |
 | **Stack** | Next.js (App Router) + Supabase (Postgres, Auth, Storage, Realtime) |
 | **Status** | Stack, notifications and Stardust economy confirmed (v0.2). Remaining open questions in §11 |
+
+**Changes in v0.3:** images added — admins can attach images to everything they create, members can set a profile picture (§4.9).
 
 **Changes in v0.2:** stack set to Next.js + Supabase; notifications removed; admin content tools added (trivia bank, categories, challenge scheduling, publishing lifecycle); Stardust rewards, 6 named levels with unlocks, and a Daily Stardust progress widget added.
 
@@ -65,7 +67,7 @@ Scope 1  Foundation, design system & onboarding
 
 | # | Scope | Screens from design | Summary |
 |---|---|---|---|
-| 1 | **Foundation, design system & onboarding** | Landing, sign-up form, log-in, app shell for member + admin, Admin › Categories *(new)* | Next.js + Supabase setup, tokens, fonts, shared components, responsive nav, auth, ARMY ID creation, roles, **Stardust & levels engine + daily check-in**, **categories**, **shared publishing lifecycle** (draft → scheduled → live → paused → archived) |
+| 1 | **Foundation, design system & onboarding** | Landing, sign-up form, log-in, app shell for member + admin, Admin › Categories *(new)* | Next.js + Supabase setup, tokens, fonts, shared components, responsive nav, auth, ARMY ID creation, **profile pictures + shared image uploads**, roles, **Stardust & levels engine + daily check-in**, **categories**, **shared publishing lifecycle** (draft → scheduled → live → paused → archived) |
 | 2 | **Song Wars** | Song Wars, Admin › Tournament builder, Admin › Live control | Bracket tournaments end to end: songs + artwork, matchups, schedule, vote, sealed scores, round progression, live monitoring, archive |
 | 3 | **Daily Trivia & streaks** | Daily Trivia, Admin › Trivia bank *(new)*, Admin › Daily quiz schedule *(new)* | Admin question bank (answers, explanations, difficulty, category), daily quiz scheduling, 5 timed questions, scoring, streak bracelet, weekly leaderboard |
 | 4 | **Sealed Polls** | Polls, Admin › Polls, Home "colour of the week" | Admin-raised ballots, one sealed vote per member, admin-only results, close/reopen, archive, export, announce |
@@ -183,6 +185,27 @@ Trivia questions, daily quizzes, Song Wars tournaments and polls share one statu
 | Archived | Removed from member views, kept for records and stats | No (still counted in members' history) |
 
 Every admin content screen offers **Preview** (renders the member view with draft data, visible only to admins) before Publish. All status changes are written to an admin action log (who, what, when).
+
+### 4.9 Images (added v0.3)
+Admins can attach images to anything they create, and every member can set a profile picture. Uploading works from any phone browser (camera or photo library) and from desktop.
+
+**Where images can be attached**
+
+| Content | Image(s) | Scope |
+|---|---|---|
+| Member profile | Profile picture (square). Shown on the photocard, header pill, leaderboards, voter lists. Planet art is the fallback. | 1 |
+| Categories | Cover image | 1 |
+| Song Wars | Tournament cover; album artwork per song (initials tile stays as fallback) | 2 |
+| Trivia | Optional image per question (shown above the question, e.g. an album cover or stage photo) | 3 |
+| Polls | Ballot cover; optional image per answer option | 4 |
+| Home / announcements | Banner images for admin announcements | 5 |
+
+**Rules**
+- Accepted: JPEG, PNG, WebP (iPhone photos arrive as JPEG via the browser). Up to 10 MB picked; the browser resizes and compresses before upload so phones on mobile data send small files: profile pictures are cropped square to 512 px, content images capped at 1600 px on the long side, saved as WebP (JPEG fallback). Stored files are capped at 2 MB.
+- Every image picker shows a preview before saving, lets you replace or remove it, and asks admins for **alt text** (short description) for accessibility.
+- **Storage** (Supabase Storage): `avatars` bucket — members can only write inside their own folder; `content-images` bucket — admin write only. Both are publicly readable (profile pictures are public, like nicknames). Replacing an image deletes the old file.
+- **Moderation**: admins can remove any member's profile picture (from the Members page when it arrives; via SQL until then). The terms ask members not to upload other people's private photos or explicit content.
+- **Rights**: as with album art, admins are responsible for images they upload; every image is optional and layouts must look complete without one.
 
 ---
 

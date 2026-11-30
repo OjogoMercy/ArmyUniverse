@@ -1,12 +1,20 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/coming-soon";
+import { AvatarEditor } from "@/components/avatar-editor";
 import { signOut } from "@/app/actions/auth";
+import { requireMember } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Your ARMY ID" };
 
 export default function Page() {
   return (
     <>
+      <section aria-label="Profile picture" className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-8 sm:pt-12">
+        <Suspense fallback={<div className="h-44 rounded-[28px] bg-surface animate-pulse" aria-busy="true" />}>
+          <ProfilePicture />
+        </Suspense>
+      </section>
       <ComingSoon
         title="YOUR PHOTOCARD"
         accent="deco, lightstick, charms and your ARMY journey"
@@ -23,4 +31,9 @@ export default function Page() {
       </section>
     </>
   );
+}
+
+async function ProfilePicture() {
+  const me = await requireMember();
+  return <AvatarEditor memberId={me.id} nickname={me.nickname} planet={me.planet} avatarPath={me.avatar_path} />;
 }

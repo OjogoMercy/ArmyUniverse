@@ -11,7 +11,22 @@ const fields = z.object({
   name: z.string().trim().min(2, "At least 2 characters.").max(40, "40 characters max."),
   description: z.string().trim().max(140, "140 characters max.").default(""),
   kind: z.enum(["trivia", "song_wars", "both"], { message: "Pick where it's used." }),
+  image_path: z.preprocess(
+    (v) => (v === "" || v == null ? null : v),
+    z
+      .string()
+      .regex(/^categories\/[A-Za-z0-9._-]{1,100}$/, "That image upload isn't valid. Pick it again.")
+      .nullable(),
+  ),
+  image_alt: z.string().trim().max(140, "140 characters max.").default(""),
 });
+
+/** Remove replaced/removed cover images from Storage (best effort). */
+async function removeImage(path: string | null | undefined) {
+  if (!path) return;
+  const supabase = await createClient();
+  await supabase.storage.from("content-images").remove([path]);
+}
 
 function errorsOf(e: z.ZodError) {
   const out: Record<string, string> = {};
@@ -70,8 +85,10 @@ export async function updateCategory(_prev: CategoryFormState, formData: FormDat
   if (!parsed.success) return { fieldErrors: errorsOf(parsed.error) };
 
   const supabase = await createClient();
+  const { data: before } = await supabase.from("categories").select("image_path").eq("id", id.data).maybeSingle();
   const { error } = await supabase.from("categories").update(parsed.data).eq("id", id.data);
   if (error) return { message: friendly(error.code, "Couldn't save changes.") };
+  if (before?.image_path && before.image_path !== parsed.data.image_path) await removeImage(before.image_path);
 
   await log(me.id, "update", id.data, parsed.data);
   refresh();
@@ -108,8 +125,10 @@ export async function setCategoryArchived(id: string, archived: boolean): Promis
 export async function deleteCategory(id: string): Promise<CategoryFormState> {
   const me = await requireAdmin();
   const supabase = await createClient();
+  const { data: before } = await supabase.from("categories").select("image_path").eq("id", id).maybeSingle();
   const { error } = await supabase.from("categories").delete().eq("id", id);
   if (error) return { message: friendly(error.code, "Couldn't delete the category.") };
+  await removeImage(before?.image_path);
   await log(me.id, "delete", id);
   refresh();
   return { ok: true };
