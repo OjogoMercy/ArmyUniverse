@@ -1,0 +1,27 @@
+import { Suspense } from "react";
+import { Logo, Footer } from "@/components/chrome";
+import { BottomTabs, DesktopNav } from "@/components/member-nav";
+import { StardustPill, StardustPillSkeleton } from "@/components/stardust-pill";
+
+export default function MemberLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="au-stars min-h-dvh flex flex-col overflow-x-clip">
+      <header className="sticky top-0 z-30 bg-night/90 backdrop-blur border-b border-line/60">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <Logo href="/home" />
+          <div className="flex items-center gap-3">
+            <DesktopNav />
+            <Suspense fallback={<StardustPillSkeleton />}>
+              <StardustPill />
+            </Suspense>
+          </div>
+        </div>
+      </header>
+      <div className="flex-1">{children}</div>
+      <div className="pb-tabbar">
+        <Footer />
+      </div>
+      <BottomTabs />
+    </div>
+  );
+}

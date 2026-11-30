@@ -1,26 +1,237 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ---------------------------------------------------------------
+   Army Universe design tokens (from the design file)
+   --------------------------------------------------------------- */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-night: #10111b;
+  --color-deep: #0b0c14;
+  --color-surface: #191b2b;
+  --color-raised: #222538;
+  --color-line: #2c2f45;
+  --color-line-2: #3a3e58;
+  --color-line-3: #4a4e6a;
+  --color-ink: #f2efea;
+  --color-paper: #f2efea;
+  --color-muted: #a5a8b8;
+  --color-faint: #8a8d9f;
+  --color-ink-soft: #4a4e6a;
+  --color-lavender: #b9a0f8;
+  --color-blue: #829bff;
+  --color-rose: #e9a7c7;
+  --color-ok-bg: #1c2440;
+  --color-warn-bg: #2a2440;
+  --color-err-bg: #33202c;
+
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-night);
+  }
+  a {
+    color: inherit;
+  }
+  :where(input, button, a, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-lavender);
+    outline-offset: 3px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-faint);
+  }
+  .au-paper input::placeholder {
+    color: #6e7186;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------
+   Reusable type styles
+   --------------------------------------------------------------- */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+@utility serif-i {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------
+   Motifs + animations (ported from the design)
+   --------------------------------------------------------------- */
+.au-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgba(242, 239, 234, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 140px 90px, rgba(242, 239, 234, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 220px 170px, rgba(185, 160, 248, 0.5) 50%, transparent 51%);
+  background-size: 260px 230px;
+}
+
+@keyframes au-mq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.au-mq {
+  display: flex;
+  width: max-content;
+  animation: au-mq 40s linear infinite;
+}
+
+@keyframes au-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.au-spin {
+  animation: au-spin 22s linear infinite;
+}
+
+@keyframes au-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(8deg);
+  }
+}
+.au-wave .au-stick {
+  animation: au-bob 1.4s ease-in-out infinite;
+}
+
+@keyframes au-float {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) scale(1.2);
+    opacity: 0;
+  }
+}
+.au-heart {
+  animation: au-float 1.2s ease-out forwards;
+}
+
+@keyframes au-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+.au-glow {
+  animation: au-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes au-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.au-twinkle {
+  animation: au-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes au-raise {
+  0% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(-14px);
+  }
+  100% {
+    transform: translateY(-8px);
+  }
+}
+.au-raised {
+  animation: au-raise 0.6s ease-out forwards;
+}
+
+@keyframes au-holo {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+.au-holo {
+  position: relative;
+  overflow: hidden;
+}
+.au-holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(185, 160, 248, 0.3) 40%,
+    rgba(130, 155, 255, 0.26) 50%,
+    rgba(233, 167, 199, 0.3) 60%,
+    transparent 72%
+  );
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: au-holo 7s ease-in-out infinite;
+}
+
+.au-lift {
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  .au-lift:hover {
+    transform: translateY(-4px) rotate(var(--tilt, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-mq,
+  .au-spin,
+  .au-wave .au-stick,
+  .au-heart,
+  .au-glow,
+  .au-twinkle,
+  .au-raised,
+  .au-holo::after {
+    animation: none;
+  }
+}
+
+/* Room for the phone bottom tab bar + iPhone home indicator. */
+.pb-tabbar {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .pb-tabbar {
+    padding-bottom: 0;
+  }
 }
