@@ -14,9 +14,17 @@ async function AuthLinks() {
   const me = await getMemberStatus();
   if (me) {
     return (
-      <Link href="/home" className="inline-flex items-center min-h-11 px-4 rounded-full bg-ink text-night no-underline">
-        MY UNIVERSE →
-      </Link>
+      <>
+        {me.role === "admin" && (
+          <Link href="/admin" className="inline-flex items-center min-h-11 px-3 sm:px-4 rounded-full border border-lavender/40 text-lavender no-underline">
+            ADMIN
+          </Link>
+        )}
+        <Link href="/home" className="inline-flex items-center min-h-11 px-4 rounded-full bg-ink text-night no-underline whitespace-nowrap">
+          <span className="sm:hidden">ENTER →</span>
+          <span className="hidden sm:inline">MY UNIVERSE →</span>
+        </Link>
+      </>
     );
   }
   return (

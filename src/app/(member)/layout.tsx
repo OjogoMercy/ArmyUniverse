@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Logo, Footer } from "@/components/chrome";
 import { BottomTabs, DesktopNav } from "@/components/member-nav";
 import { StardustPill, StardustPillSkeleton } from "@/components/stardust-pill";
+import { AdminLink } from "@/components/admin-link";
 
 export default function MemberLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,9 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
           <Logo href="/home" />
           <div className="flex items-center gap-3">
             <DesktopNav />
+            <Suspense fallback={null}>
+              <AdminLink />
+            </Suspense>
             <Suspense fallback={<StardustPillSkeleton />}>
               <StardustPill />
             </Suspense>
