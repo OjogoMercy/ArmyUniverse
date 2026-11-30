@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: { default: "Control Centre", template
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh flex flex-col bg-night">
-      <header className="sticky top-0 z-30 h-16 bg-night/95 backdrop-blur border-b border-line">
+      {/* No backdrop-blur here: it would trap the phone menu drawer (position: fixed) inside the bar. */}
+      <header className="sticky top-0 z-30 h-16 bg-night border-b border-line">
         <div className="h-full px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <AdminMenuButton />

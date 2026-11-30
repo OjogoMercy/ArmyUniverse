@@ -26,11 +26,10 @@ function friendly(code: string | undefined, fallback: string) {
   return fallback;
 }
 
-async function log(action: string, entityId: string | null, details: Record<string, unknown> = {}) {
-  const me = await requireAdmin();
+async function log(adminId: string, action: string, entityId: string | null, details: Record<string, unknown> = {}) {
   const supabase = await createClient();
   await supabase.from("admin_actions_log").insert({
-    admin_id: me.id,
+    admin_id: adminId,
     action,
     entity_type: "category",
     entity_id: entityId,
@@ -39,7 +38,7 @@ async function log(action: string, entityId: string | null, details: Record<stri
 }
 
 export async function createCategory(_prev: CategoryFormState, formData: FormData): Promise<CategoryFormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const parsed = fields.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: errorsOf(parsed.error) };
 
@@ -58,13 +57,13 @@ export async function createCategory(_prev: CategoryFormState, formData: FormDat
     .single();
   if (error) return { message: friendly(error.code, "Couldn't create the category.") };
 
-  await log("create", data.id, { name: parsed.data.name });
+  await log(me.id, "create", data.id, { name: parsed.data.name });
   refresh();
   return { ok: true, message: `Added “${parsed.data.name}”.` };
 }
 
 export async function updateCategory(_prev: CategoryFormState, formData: FormData): Promise<CategoryFormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const id = z.uuid().safeParse(formData.get("id"));
   const parsed = fields.safeParse(Object.fromEntries(formData));
   if (!id.success) return { message: "Unknown category." };
@@ -74,13 +73,13 @@ export async function updateCategory(_prev: CategoryFormState, formData: FormDat
   const { error } = await supabase.from("categories").update(parsed.data).eq("id", id.data);
   if (error) return { message: friendly(error.code, "Couldn't save changes.") };
 
-  await log("update", id.data, parsed.data);
+  await log(me.id, "update", id.data, parsed.data);
   refresh();
   return { ok: true, message: "Saved." };
 }
 
 export async function moveCategory(id: string, direction: -1 | 1) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const supabase = await createClient();
   const { data: rows } = await supabase.from("categories").select("id, sort_order").order("sort_order").order("name");
   if (!rows) return;
@@ -92,26 +91,26 @@ export async function moveCategory(id: string, direction: -1 | 1) {
   await Promise.all(
     rows.map((r, k) => (r.sort_order === k + 1 ? null : supabase.from("categories").update({ sort_order: k + 1 }).eq("id", r.id))),
   );
-  await log("reorder", id, { direction });
+  await log(me.id, "reorder", id, { direction });
   refresh();
 }
 
 export async function setCategoryArchived(id: string, archived: boolean): Promise<CategoryFormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("categories").update({ is_archived: archived }).eq("id", id);
   if (error) return { message: friendly(error.code, "Couldn't update the category.") };
-  await log(archived ? "archive" : "restore", id);
+  await log(me.id, archived ? "archive" : "restore", id);
   refresh();
   return { ok: true };
 }
 
 export async function deleteCategory(id: string): Promise<CategoryFormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("categories").delete().eq("id", id);
   if (error) return { message: friendly(error.code, "Couldn't delete the category.") };
-  await log("delete", id);
+  await log(me.id, "delete", id);
   refresh();
   return { ok: true };
 }
