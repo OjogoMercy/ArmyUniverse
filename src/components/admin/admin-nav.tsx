@@ -2,14 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
-type Item = { label: string; href?: string; soon?: boolean };
+type Item = { label: string; href?: string; soon?: boolean; match?: (path: string) => boolean };
 const SECTIONS: { title: string; items: Item[] }[] = [
   {
     title: "Song Wars",
     items: [
-      { label: "Tournament builder", soon: true },
-      { label: "Live control", soon: true },
+      {
+        label: "Tournaments",
+        href: "/admin/song-wars",
+        match: (p) => p.startsWith("/admin/song-wars") && !p.endsWith("/live"),
+      },
+      {
+        label: "Live control",
+        href: "/admin/song-wars/live",
+        match: (p) => p.startsWith("/admin/song-wars") && p.endsWith("/live"),
+      },
     ],
   },
   {
@@ -30,22 +39,36 @@ const SECTIONS: { title: string; items: Item[] }[] = [
   { title: "People", items: [{ label: "Members", soon: true }] },
 ];
 
+/** Reads the URL for the active highlight. On dynamic routes the URL is
+ *  request-time data, so it sits behind Suspense (static links first). */
 function Links({ onNavigate }: { onNavigate?: () => void }) {
-  const path = usePathname();
+  return (
+    <Suspense fallback={<LinkList path="" onNavigate={onNavigate} />}>
+      <ActiveLinks onNavigate={onNavigate} />
+    </Suspense>
+  );
+}
+
+function ActiveLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return <LinkList path={usePathname()} onNavigate={onNavigate} />;
+}
+
+function LinkList({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
   return (
     <div className="flex flex-col gap-5">
       {SECTIONS.map((s) => (
         <div key={s.title} className="flex flex-col gap-1">
           <span className="px-3 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-faint">{s.title}</span>
-          {s.items.map((it) =>
-            it.href ? (
+          {s.items.map((it) => {
+            const active = it.href ? (it.match ? it.match(path) : path.startsWith(it.href)) : false;
+            return it.href ? (
               <Link
                 key={it.label}
                 href={it.href}
                 onClick={onNavigate}
-                aria-current={path.startsWith(it.href) ? "page" : undefined}
+                aria-current={active ? "page" : undefined}
                 className={`flex items-center min-h-11 px-3 rounded-xl no-underline text-[15px] ${
-                  path.startsWith(it.href) ? "bg-raised text-ink font-semibold" : "text-muted hover:text-ink"
+                  active ? "bg-raised text-ink font-semibold" : "text-muted hover:text-ink"
                 }`}
               >
                 {it.label}
@@ -55,8 +78,8 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
                 {it.label}
                 <span className="font-mono text-[10px] tracking-[0.08em] uppercase px-2 py-0.5 rounded-full bg-raised">Soon</span>
               </span>
-            ),
-          )}
+            );
+          })}
         </div>
       ))}
     </div>

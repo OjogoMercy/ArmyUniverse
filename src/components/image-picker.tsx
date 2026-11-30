@@ -30,6 +30,9 @@ type ContentImageFieldProps = {
   altName?: string;
   label?: string;
   aspect?: "wide" | "square";
+  /** For forms that keep their own state instead of reading hidden inputs. */
+  onChange?: (path: string | null, alt: string) => void;
+  compact?: boolean;
 };
 
 /**
@@ -45,11 +48,21 @@ export function ContentImageField({
   altName = "image_alt",
   label = "Image",
   aspect = "wide",
+  onChange,
+  compact = false,
 }: ContentImageFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [path, setPath] = useState<string | null>(initialPath);
-  const [alt, setAlt] = useState(initialAlt);
+  const [path, setPathState] = useState<string | null>(initialPath);
+  const [alt, setAltState] = useState(initialAlt);
+  const setPath = (p: string | null) => {
+    setPathState(p);
+    onChange?.(p, p ? alt : "");
+  };
+  const setAlt = (a: string) => {
+    setAltState(a);
+    onChange?.(path, a);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const url = publicImageUrl("content-images", path);
@@ -76,7 +89,7 @@ export function ContentImageField({
       <input type="hidden" name={pathName} value={path ?? ""} />
       <div
         className={`relative overflow-hidden rounded-xl border border-dashed border-line-3 bg-night ${
-          aspect === "wide" ? "aspect-[16/9]" : "aspect-square max-w-[200px]"
+          aspect === "wide" ? (compact ? "aspect-[16/9] max-w-[320px]" : "aspect-[16/9]") : "aspect-square max-w-[200px]"
         }`}
       >
         {url ? (

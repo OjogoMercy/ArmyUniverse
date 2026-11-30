@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "./config";
 
-const MEMBER_PREFIXES = ["/home", "/song-wars", "/trivia", "/polls", "/me", "/admin"];
+// Song Wars is viewable by visitors (read-only); voting needs an account.
+const MEMBER_PREFIXES = ["/home", "/trivia", "/polls", "/me", "/admin"];
 const GUEST_ONLY = ["/login", "/forgot-password"];
 
 // Refreshes the Supabase session cookie on every request and does the

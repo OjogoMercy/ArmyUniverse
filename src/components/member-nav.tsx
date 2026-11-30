@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 const TABS = [
   { href: "/home", label: "Home", icon: HomeIcon },
@@ -11,14 +12,25 @@ const TABS = [
   { href: "/me", label: "Me", icon: MeIcon },
 ] as const;
 
-function useIsActive() {
+type IsActive = (href: string) => boolean;
+const none: IsActive = () => false;
+
+/** The active highlight reads the URL, which is request-time data on
+ *  dynamic routes, so it streams in behind Suspense. */
+function WithActive({ render }: { render: (isActive: IsActive) => React.ReactNode }) {
+  return <Suspense fallback={render(none)}><ActiveFromPath render={render} /></Suspense>;
+}
+function ActiveFromPath({ render }: { render: (isActive: IsActive) => React.ReactNode }) {
   const path = usePathname();
-  return (href: string) => path === href || path.startsWith(href + "/");
+  return render((href) => path === href || path.startsWith(href + "/"));
 }
 
 /** Desktop top-bar links (≥ 1024px). */
 export function DesktopNav() {
-  const isActive = useIsActive();
+  return <WithActive render={(isActive) => <DesktopLinks isActive={isActive} />} />;
+}
+
+function DesktopLinks({ isActive }: { isActive: IsActive }) {
   return (
     <nav aria-label="Main" className="hidden lg:flex items-center gap-1 font-mono text-[13px] font-semibold tracking-[0.06em]">
       {TABS.slice(0, 4).map((t) => (
@@ -39,7 +51,10 @@ export function DesktopNav() {
 
 /** Phone + tablet bottom tab bar (< 1024px). */
 export function BottomTabs() {
-  const isActive = useIsActive();
+  return <WithActive render={(isActive) => <TabBar isActive={isActive} />} />;
+}
+
+function TabBar({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Main"
