@@ -7,6 +7,7 @@ import { LightstickPlayground } from "@/components/landing/playground";
 import { JoinForm } from "@/components/landing/join-form";
 import { FanZone } from "@/components/landing/fan-zone";
 import { getMemberStatus } from "@/lib/dal";
+import { createClient } from "@/lib/supabase/server";
 
 const FEATURES = [
   { href: "/song-wars", no: "01 · SONG WARS", title: ["Two songs.", "One light."], body: "A bracket where every round is a face-off.", bg: "bg-paper text-night", tilt: -1.5 },
@@ -91,7 +92,9 @@ export default function LandingPage() {
           <h2 className="display text-[clamp(40px,5.4vw,72px)] tracking-[-0.045em] leading-[0.95]">
             Fan <span className="serif-i text-lavender">zone</span>
           </h2>
-          <FanZone />
+          <Suspense fallback={<FanZone />}>
+            <SavedFanZone />
+          </Suspense>
         </section>
 
         <footer className="border-t border-line">
@@ -125,6 +128,16 @@ async function JoinOrWelcome() {
       </Link>
     </div>
   );
+}
+
+/** Signed-in members get their saved Borahae count and OT7 state. */
+async function SavedFanZone() {
+  const me = await getMemberStatus();
+  if (!me) return <FanZone />;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("fan_zone_state");
+  const s = data as { borahae_total: number; ot7_done: boolean } | null;
+  return <FanZone saved={{ borahaeTotal: s?.borahae_total ?? 0, ot7Done: Boolean(s?.ot7_done) }} />;
 }
 
 async function AdminFooterLink() {

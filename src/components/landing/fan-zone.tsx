@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HEART_PATH } from "@/components/art";
+import { completeOt7, sendBorahae as saveBorahae } from "@/app/actions/member";
 import { useStickColour } from "./stick-colour";
 
 // Star positions as % of a 560×240 box so the constellation scales to
@@ -16,18 +17,48 @@ const STARS = [
   [512, 192],
 ].map(([x, y]) => ({ left: (x / 560) * 100, top: (y / 240) * 100 }));
 
-/** Fan Zone: Light up OT7 + Send a Borahae. Local only for now; saving
- *  to the member's profile (OT7 Keeper, Borahae Bringer) is Scope 5. */
-export function FanZone() {
+export type FanZoneSaved = { borahaeTotal: number; ot7Done: boolean } | null;
+
+/** Fan Zone: Light up OT7 + Send a Borahae. For signed-in members, sends are
+ *  saved in batches (Borahae Bringer at 100) and completing OT7 earns the
+ *  OT7 Keeper badge. Visitors play locally. */
+export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
   const { hex } = useStickColour();
-  const [lit, setLit] = useState<boolean[]>(() => Array(7).fill(false));
-  const [sent, setSent] = useState(0);
+  const [lit, setLit] = useState<boolean[]>(() => Array(7).fill(Boolean(saved?.ot7Done)));
+  const [sent, setSent] = useState(saved?.borahaeTotal ?? 0);
   const [hearts, setHearts] = useState<{ id: number; left: number }[]>([]);
+  const [badgeMsg, setBadgeMsg] = useState("");
   const nextId = useRef(0);
+  const pendingSends = useRef(0);
+  const ot7Saved = useRef(Boolean(saved?.ot7Done));
   const litCount = lit.filter(Boolean).length;
+
+  // Flush batched Borahae sends to the server every ~1.2s.
+  useEffect(() => {
+    if (!saved) return;
+    const iv = setInterval(async () => {
+      const n = Math.min(10, pendingSends.current);
+      if (!n) return;
+      pendingSends.current -= n;
+      const r = await saveBorahae(n);
+      // Server total + taps not uploaded yet (sends over the rate limit are dropped server-side).
+      if (r.ok && typeof r.total === "number") setSent(r.total + pendingSends.current);
+    }, 1200);
+    return () => clearInterval(iv);
+  }, [saved]);
+
+  // All 7 lit → OT7 Keeper (first time only).
+  useEffect(() => {
+    if (!saved || litCount !== 7 || ot7Saved.current) return;
+    ot7Saved.current = true;
+    completeOt7().then((r) => {
+      if (r.ok && r.firstTime) setBadgeMsg("OT7 Keeper charm added to your bracelet ✦");
+    });
+  }, [litCount, saved]);
 
   const sendBorahae = () => {
     const id = ++nextId.current;
+    if (saved) pendingSends.current += 1;
     setSent((n) => n + 1);
     setHearts((h) => [...h.slice(-7), { id, left: 20 + Math.round(Math.random() * 90) }]);
     setTimeout(() => setHearts((h) => h.filter((x) => x.id !== id)), 1200);
@@ -77,7 +108,7 @@ export function FanZone() {
           ))}
         </div>
         <p role="status" className="min-h-[30px] serif-i text-[22px] sm:text-[26px] text-rose">
-          {litCount === 7 ? "OT7, complete. Borahae." : ""}
+          {litCount === 7 ? badgeMsg || "OT7, complete. Borahae." : ""}
         </p>
       </div>
 
@@ -102,7 +133,7 @@ export function FanZone() {
           </button>
         </div>
         <span className="display text-[48px] leading-none" aria-live="polite">{sent}</span>
-        <span className="eyebrow">SENT BY YOU</span>
+        <span className="eyebrow">{saved ? "SENT BY YOU · ALL TIME" : "SENT BY YOU"}</span>
       </div>
     </div>
   );

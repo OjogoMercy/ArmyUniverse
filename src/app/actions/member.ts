@@ -35,6 +35,33 @@ export async function saveAvatar(path: string | null): Promise<{ ok: boolean; er
   return { ok: true };
 }
 
+export async function castColourVote(optionId: string): Promise<{ ok: boolean; error?: string }> {
+  if (!/^[0-9a-f-]{36}$/.test(optionId)) return { ok: false, error: "Unknown colour." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cast_colour_vote", { p_option: optionId });
+  if (error) return { ok: false, error: /closed/.test(error.message) ? error.message : "Your colour vote didn't go through." };
+  return { ok: true };
+}
+
+/** Fan Zone: save a batch of Borahae sends (the server rate-limits). */
+export async function sendBorahae(count: number): Promise<{ ok: boolean; total?: number }> {
+  if (!isSupabaseConfigured()) return { ok: false };
+  const n = Math.max(0, Math.min(10, Math.floor(count)));
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("send_borahae", { p_count: n });
+  if (error) return { ok: false };
+  return { ok: true, total: (data as { total: number }).total };
+}
+
+/** Fan Zone: all 7 stars lit → OT7 Keeper badge (first time only). */
+export async function completeOt7(): Promise<{ ok: boolean; firstTime?: boolean }> {
+  if (!isSupabaseConfigured()) return { ok: false };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("complete_ot7");
+  if (error) return { ok: false };
+  return { ok: true, firstTime: (data as { first_time: boolean }).first_time };
+}
+
 /** Dismiss the level-up moment. */
 export async function acknowledgeLevelUp() {
   if (!isSupabaseConfigured()) return;

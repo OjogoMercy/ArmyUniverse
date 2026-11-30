@@ -33,7 +33,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     title: "Content",
     items: [
       { label: "Categories", href: "/admin/categories" },
-      { label: "Schedule", soon: true },
+      { label: "Schedule", href: "/admin/schedule" },
     ],
   },
   { title: "People", items: [{ label: "Members", soon: true }] },
