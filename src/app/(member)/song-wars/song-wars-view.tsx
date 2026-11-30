@@ -19,8 +19,8 @@ import {
 } from "@/lib/song-wars";
 
 const CORNERS = [
-  { name: "IVORY CORNER", bg: "bg-paper", ink: "#B9A0F8", tilt: "sm:-rotate-2" },
-  { name: "ROSE CORNER", bg: "bg-rose", ink: "#829BFF", tilt: "sm:rotate-2" },
+  { name: "ROSE CORNER", bg: "bg-rose", ink: "#B69AFF", tilt: "sm:-rotate-2" },
+  { name: "BLUE CORNER", bg: "bg-blue", ink: "#F28BC5", tilt: "sm:rotate-2" },
 ];
 
 export function SongWarsView({ board, signedIn }: { board: SwBoard | null; signedIn: boolean }) {
@@ -30,12 +30,13 @@ export function SongWarsView({ board, signedIn }: { board: SwBoard | null; signe
 
 function EmptyState() {
   return (
-    <main className="mx-auto max-w-[1280px] px-4 sm:px-8 py-10 sm:py-16 flex flex-col gap-8">
+    <main className="relative isolate mx-auto max-w-[1280px] px-4 sm:px-8 py-10 sm:py-16 flex flex-col gap-8">
+      <div className="mood mood-wars" aria-hidden />
       <h1 className="flex flex-col gap-2">
         <span className="display text-[clamp(56px,13vw,150px)] leading-[0.85] tracking-[-0.06em]">SONG WARS</span>
         <span className="serif-i text-[clamp(22px,3vw,34px)] text-muted">two songs, one ARMY favourite</span>
       </h1>
-      <div className="bg-paper text-night rounded-[22px] p-6 sm:p-8 max-w-[600px] flex flex-col gap-3 -rotate-1">
+      <div className="bg-[linear-gradient(140deg,#F8C6E2,#F5F0FF_50%,#C4E1FF)] text-night rounded-[22px] p-6 sm:p-8 max-w-[600px] flex flex-col gap-3 -rotate-1 shadow-[0_18px_44px_rgb(12_10_30/0.4)]">
         <span className="eyebrow">ADMIT ONE · NEXT SEASON</span>
         <p className="text-[17px] leading-relaxed">
           No bracket is running right now. The admins are picking the songs. Check back soon and bring your light.
@@ -86,7 +87,8 @@ function Tournament({ board, signedIn }: { board: SwBoard; signedIn: boolean }) 
     t.status === "closed" ? songs.get(board.matches.find((m) => m.round_no === t.rounds)?.winner ?? "") ?? null : null;
 
   return (
-    <main className="flex flex-col">
+    <main className="relative isolate flex flex-col">
+      <div className="mood mood-wars" aria-hidden />
       {/* POSTER HEAD */}
       <section className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 pt-8 sm:pt-12 pb-6 flex flex-col gap-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -99,7 +101,7 @@ function Tournament({ board, signedIn }: { board: SwBoard; signedIn: boolean }) 
           {countdown && t.status !== "paused" && (
             <div className="flex flex-col items-start lg:items-end gap-1" role="timer" aria-label={`${countdownLabel.toLowerCase()} ${countdown.text}`}>
               <span className="eyebrow text-muted">{countdownLabel}</span>
-              <span className="display text-[44px] sm:text-[56px] leading-none tabular-nums text-lavender">{countdown.text}</span>
+              <span className="display text-[44px] sm:text-[56px] leading-none tabular-nums bg-[linear-gradient(90deg,#F28BC5,#72B8FF)] bg-clip-text text-transparent">{countdown.text}</span>
               <span className="font-mono text-[11px] tracking-[0.14em] text-faint">{countdown.unit}</span>
             </div>
           )}
@@ -110,8 +112,8 @@ function Tournament({ board, signedIn }: { board: SwBoard; signedIn: boolean }) 
             const live = r.status === "live" && t.status === "live";
             const state = r.status === "closed" ? "DONE" : live ? "LIVE" : t.status === "paused" && r.status === "live" ? "PAUSED" : r.held ? "SOON" : new Date(r.opens_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short" }).toUpperCase();
             return (
-              <li key={r.round_no} className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full border font-mono text-[12px] font-semibold tracking-[0.06em] ${live ? "border-lavender text-ink" : r.status === "closed" ? "border-line text-muted" : "border-line text-faint"}`}>
-                <span className={`w-2 h-2 rounded-full ${live ? "bg-lavender au-twinkle" : r.status === "closed" ? "bg-muted" : "border border-line-3"}`} aria-hidden />
+              <li key={r.round_no} className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full border font-mono text-[12px] font-semibold tracking-[0.06em] ${live ? "border-rose bg-rose/10 text-ink" : r.status === "closed" ? "border-line text-muted" : "border-line text-faint"}`}>
+                <span className={`w-2 h-2 rounded-full ${live ? "bg-rose au-twinkle" : r.status === "closed" ? "bg-muted" : "border border-line-3"}`} aria-hidden />
                 {roundShort(field)} <span className="opacity-70">{state}</span>
               </li>
             );
@@ -158,8 +160,8 @@ function Tournament({ board, signedIn }: { board: SwBoard; signedIn: boolean }) 
 function Banner({ eyebrow, text }: { eyebrow: string; text: string }) {
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 pb-6" role="status">
-      <div className="rounded-[22px] bg-surface border border-lavender/50 p-5 flex flex-col gap-1">
-        <span className="eyebrow text-lavender">{eyebrow}</span>
+      <div className="rounded-[22px] surface-wars border border-blue/30 p-5 flex flex-col gap-1">
+        <span className="eyebrow text-blue">{eyebrow}</span>
         <span className="text-[16px]">{text}</span>
       </div>
     </section>
@@ -186,7 +188,7 @@ function Artwork({ song, index, size, className = "" }: { song: SwSong; index: n
 function ChampionCard({ song, index, title }: { song: SwSong; index: number; title: string }) {
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 pb-6" aria-label="Champion">
-      <div className="relative overflow-hidden rounded-[28px] bg-lavender text-night p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+      <div className="foil rounded-[28px] p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
         <Artwork song={song} index={index} size={140} className="shadow-[0_20px_40px_rgba(0,0,0,.3)]" />
         <div className="flex flex-col gap-1 text-center sm:text-left">
           <span className="eyebrow">{title.toUpperCase()} · CHAMPION</span>
@@ -277,7 +279,7 @@ function FaceOff({
             <div
               key={s.id}
               className={`relative ${CORNERS[j].bg} ${CORNERS[j].tilt} text-night rounded-[24px] p-4 sm:p-6 flex flex-col gap-4 transition-opacity ${other ? "opacity-55" : ""}`}
-              style={{ outline: mine ? "3px solid #F2EFEA" : undefined, outlineOffset: 4 }}
+              style={{ outline: mine ? "3px solid #F5F0FF" : undefined, outlineOffset: 4 }}
             >
               <div className="flex justify-between font-mono text-[11px] font-semibold tracking-[0.12em]">
                 <span>SEED {pad(s.seed)}</span>
@@ -313,7 +315,7 @@ function FaceOff({
                   className="mt-auto inline-flex items-center gap-3 min-h-14 pl-1.5 pr-6 rounded-full bg-night text-ink font-semibold text-[16px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span className="w-11 h-11 rounded-full bg-surface flex items-center justify-center" aria-hidden>
-                    <Lightstick color={mine ? "#B9A0F8" : "#F2EFEA"} width={15} glow={mine ? "strong" : "none"} />
+                    <Lightstick color={mine ? "#B69AFF" : "#F5F0FF"} width={15} glow={mine ? "strong" : "none"} />
                   </span>
                   {mine ? `Lit for ${s.title}` : "Light it up"}
                 </button>

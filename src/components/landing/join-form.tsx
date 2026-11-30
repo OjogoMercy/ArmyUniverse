@@ -138,7 +138,7 @@ export function JoinForm() {
                   aria-pressed={on}
                   onClick={() => setPlanet(pl.slug)}
                   className="flex flex-col items-center gap-1 sm:w-[86px] px-1 pt-2.5 pb-2 rounded-[14px] font-mono text-[11px] font-semibold cursor-pointer"
-                  style={{ border: `2px solid ${on ? "#10111B" : "transparent"}`, background: on ? "#FFFFFF" : "transparent" }}
+                  style={{ border: `2px solid ${on ? "#17152E" : "transparent"}`, background: on ? "#FFFFFF" : "transparent" }}
                 >
                   <Planet c1={pl.c1} c2={pl.c2} size={40} />
                   {pl.name}
@@ -165,7 +165,7 @@ export function JoinForm() {
                   aria-label={m.name + (isB ? ", your bias" : isW ? ", your bias wrecker" : "")}
                   aria-pressed={isB || isW}
                   className="relative min-h-11 px-4 rounded-full border-2 border-night text-night font-bold text-[14px] cursor-pointer"
-                  style={{ background: isB ? "#E9A7C7" : isW ? "#829BFF" : "transparent" }}
+                  style={{ background: isB ? "#F28BC5" : isW ? "#72B8FF" : "transparent" }}
                 >
                   {m.name}
                   {(isB || isW) && (
@@ -193,7 +193,7 @@ export function JoinForm() {
                   aria-pressed={on}
                   onClick={() => setQuiz(i)}
                   className="min-h-11 px-4 rounded-xl border-2 border-night text-night font-semibold text-[14px] cursor-pointer"
-                  style={{ background: on ? (i === 0 ? "#829BFF" : "#E9A7C7") : "transparent" }}
+                  style={{ background: on ? (i === 0 ? "#72B8FF" : "#F28BC5") : "transparent" }}
                 >
                   {q}
                 </button>

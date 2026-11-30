@@ -212,7 +212,7 @@ export function LiveControl({ board, stats }: { board: SwBoard; stats: SwStats }
               >
                 <span
                   className="w-full rounded-t-[3px] transition-colors"
-                  style={{ height: `${Math.max(2, (h.votes / peak) * 100)}%`, background: hover === null || hover === i ? "#B9A0F8" : "#5D5582" }}
+                  style={{ height: `${Math.max(2, (h.votes / peak) * 100)}%`, background: hover === null || hover === i ? "#B69AFF" : "#5D5288" }}
                 />
               </button>
             ))}
@@ -279,8 +279,8 @@ export function LiveControl({ board, stats }: { board: SwBoard; stats: SwStats }
                   <div className="col-span-2 sm:col-span-1 flex items-center gap-2">
                     <span className="font-mono text-[12px] w-9 text-right">{m.tot ? `${m.pa}%` : "—"}</span>
                     <div className="flex-1 h-2.5 rounded-full overflow-hidden flex bg-line-2" aria-hidden>
-                      <span style={{ width: `${m.pa}%`, background: m.tot && aLead ? "#B9A0F8" : "#3A3E58" }} />
-                      <span style={{ width: `${m.pb}%`, background: m.tot && !aLead ? "#B9A0F8" : "#3A3E58" }} />
+                      <span style={{ width: `${m.pa}%`, background: m.tot && aLead ? "#B69AFF" : "#4A4072" }} />
+                      <span style={{ width: `${m.pb}%`, background: m.tot && !aLead ? "#B69AFF" : "#4A4072" }} />
                     </div>
                     <span className="font-mono text-[12px] w-9">{m.tot ? `${m.pb}%` : "—"}</span>
                   </div>

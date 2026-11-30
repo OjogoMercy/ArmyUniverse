@@ -58,7 +58,7 @@ function TabBar({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Main"
-      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-night/95 backdrop-blur"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#1a1735]/90 backdrop-blur-md"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="grid grid-cols-5 max-w-[560px] mx-auto">
@@ -86,12 +86,12 @@ function TabBar({ isActive }: { isActive: IsActive }) {
 }
 
 type IconProps = { active: boolean };
-const stroke = (a: boolean) => (a ? "#B9A0F8" : "#A5A8B8");
+const stroke = (a: boolean) => (a ? "#B69AFF" : "#AAA1C4");
 
 function HomeIcon({ active }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke={stroke(active)} strokeWidth="1.8" strokeLinejoin="round">
-      <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill={active ? "rgba(185,160,248,.18)" : "none"} />
+      <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill={active ? "rgba(182,154,255,.18)" : "none"} />
     </svg>
   );
 }
@@ -99,14 +99,14 @@ function VsIcon({ active }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke={stroke(active)} strokeWidth="1.8" strokeLinecap="round">
       <rect x="3" y="5" width="7" height="14" rx="2" />
-      <rect x="14" y="5" width="7" height="14" rx="2" fill={active ? "rgba(185,160,248,.18)" : "none"} />
+      <rect x="14" y="5" width="7" height="14" rx="2" fill={active ? "rgba(182,154,255,.18)" : "none"} />
     </svg>
   );
 }
 function QIcon({ active }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke={stroke(active)} strokeWidth="1.8" strokeLinecap="round">
-      <circle cx="12" cy="12" r="9" fill={active ? "rgba(185,160,248,.18)" : "none"} />
+      <circle cx="12" cy="12" r="9" fill={active ? "rgba(182,154,255,.18)" : "none"} />
       <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17.5h.01" />
     </svg>
   );
@@ -114,14 +114,14 @@ function QIcon({ active }: IconProps) {
 function BallotIcon({ active }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke={stroke(active)} strokeWidth="1.8" strokeLinejoin="round">
-      <path d="M3 7l9 6 9-6M3 7v11h18V7z" fill={active ? "rgba(185,160,248,.18)" : "none"} />
+      <path d="M3 7l9 6 9-6M3 7v11h18V7z" fill={active ? "rgba(182,154,255,.18)" : "none"} />
     </svg>
   );
 }
 function MeIcon({ active }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke={stroke(active)} strokeWidth="1.8">
-      <rect x="6" y="3" width="12" height="18" rx="2" fill={active ? "rgba(185,160,248,.18)" : "none"} />
+      <rect x="6" y="3" width="12" height="18" rx="2" fill={active ? "rgba(182,154,255,.18)" : "none"} />
       <circle cx="12" cy="10" r="2.5" />
       <path d="M8.5 16.5h7" strokeLinecap="round" />
     </svg>

@@ -102,7 +102,7 @@ export function AdminMenuButton() {
         className="list-none [&::-webkit-details-marker]:hidden flex items-center justify-center w-11 h-11 rounded-full border border-line cursor-pointer"
         aria-label="Admin menu"
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="#F2EFEA" strokeWidth="2" strokeLinecap="round">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="#F5F0FF" strokeWidth="2" strokeLinecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </summary>

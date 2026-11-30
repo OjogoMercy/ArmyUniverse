@@ -169,7 +169,7 @@ export function Studio({ data, me }: { data: ProfileData; me: Me }) {
                 const ok = unlocked(`charm-${c.slug}`);
                 return (
                   <button key={c.slug} type="button" role="radio" aria-checked={card.charm === c.slug} disabled={!ok} aria-label={ok ? c.name : `${c.name}, locked: ${hint(`charm-${c.slug}`)}`} title={ok ? c.name : hint(`charm-${c.slug}`)} onClick={() => set({ charm: c.slug })} className={`h-14 rounded-xl border flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${on(card.charm === c.slug)}`}>
-                    <svg viewBox="30 30 60 60" width="28" height="28" aria-hidden><path d={c.d} fill={ok ? "#F2EFEA" : "#4A4E6A"} /></svg>
+                    <svg viewBox="30 30 60 60" width="28" height="28" aria-hidden><path d={c.d} fill={ok ? "#F5F0FF" : "#5D5288"} /></svg>
                   </button>
                 );
               })}

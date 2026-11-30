@@ -105,7 +105,7 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
             <polyline
               points="52,172 122,92 212,142 292,62 372,132 452,82 512,192"
               fill="none"
-              stroke="#F2EFEA"
+              stroke="#F5F0FF"
               strokeOpacity="0.3"
               strokeWidth="1.5"
               strokeDasharray="4 6"
@@ -125,7 +125,7 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
                 <path
                   d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z"
                   fill={lit[i] ? hex : "transparent"}
-                  stroke="#F2EFEA"
+                  stroke="#F5F0FF"
                   strokeOpacity="0.7"
                   strokeWidth="1"
                   strokeLinejoin="round"
@@ -145,7 +145,7 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
         <div className="relative w-[140px] h-[150px] flex items-end justify-center">
           {hearts.map((h) => (
             <svg key={h.id} viewBox="0 0 24 24" width="24" height="24" aria-hidden className="au-heart absolute bottom-[90px]" style={{ left: h.left }}>
-              <path d={HEART_PATH} fill="#10111B" />
+              <path d={HEART_PATH} fill="#17152E" />
             </svg>
           ))}
           <button
@@ -155,7 +155,7 @@ export function FanZone({ saved = null }: { saved?: FanZoneSaved }) {
             className="w-[116px] h-[116px] rounded-full bg-night flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
           >
             <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden>
-              <path d={HEART_PATH} fill="#E9A7C7" />
+              <path d={HEART_PATH} fill="#F28BC5" />
             </svg>
           </button>
         </div>

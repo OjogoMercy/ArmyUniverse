@@ -68,7 +68,7 @@ export function Ballots({ polls, nickname, now }: { polls: MemberPoll[]; nicknam
             </div>
             <div className="flex gap-2" aria-hidden>
               {open.map((p) => (
-                <Lightstick key={p.id} color={voted(p) ? "#F2EFEA" : "#2C2F45"} width={14} glow={voted(p) ? "soft" : "none"} />
+                <Lightstick key={p.id} color={voted(p) ? "#F5F0FF" : "#393160"} width={14} glow={voted(p) ? "soft" : "none"} />
               ))}
             </div>
             <span className="text-[13px] text-muted">
@@ -137,7 +137,7 @@ function BallotPaper({
 
   if (poll.status === "closed") {
     return (
-      <div className="rounded-[28px] bg-lavender text-night p-6 sm:p-8 flex flex-col gap-3" role="status">
+      <div className="rounded-[28px] bg-[linear-gradient(140deg,#F28BC5,#F8C6E2_55%,#DCCBFF)] text-night p-6 sm:p-8 flex flex-col gap-3 shadow-[0_18px_44px_rgb(242_139_197/0.25)]" role="status">
         <span className="eyebrow">BALLOT {pad(no)} · THE UNIVERSE DECIDED</span>
         <h2 className="display text-[30px] sm:text-[40px] leading-[1]">{poll.title}</h2>
         <span className="display text-[44px] sm:text-[60px] leading-none">{poll.announced}</span>
@@ -151,10 +151,10 @@ function BallotPaper({
       <div className="rounded-[28px] bg-surface border border-line p-6 sm:p-10 flex flex-col items-start gap-4" role="status">
         <div className="relative" aria-hidden>
           <svg viewBox="0 0 120 80" width="120" height="80">
-            <rect x="4" y="12" width="112" height="64" rx="8" fill="#F2EFEA" />
-            <path d="M4 18l56 36 56-36" fill="none" stroke="#10111B" strokeWidth="2" />
-            <circle cx="60" cy="50" r="13" fill="#B9A0F8" />
-            <path d="M60 42l2.2 5.8 5.8 2.2-5.8 2.2L60 58l-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#10111B" />
+            <rect x="4" y="12" width="112" height="64" rx="8" fill="#F5F0FF" />
+            <path d="M4 18l56 36 56-36" fill="none" stroke="#17152E" strokeWidth="2" />
+            <circle cx="60" cy="50" r="13" fill="#B69AFF" />
+            <path d="M60 42l2.2 5.8 5.8 2.2-5.8 2.2L60 58l-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#17152E" />
           </svg>
         </div>
         <h2 className="display text-[32px] sm:text-[44px] leading-[1]">
@@ -235,7 +235,7 @@ function BallotPaper({
           className="inline-flex items-center justify-center gap-3 min-h-14 pl-1.5 pr-6 rounded-full bg-night text-ink font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span className="w-11 h-11 rounded-full bg-surface flex items-center justify-center" aria-hidden>
-            <Lightstick color={pick ? "#B9A0F8" : "#4A4E6A"} width={15} glow={pick ? "soft" : "none"} />
+            <Lightstick color={pick ? "#B69AFF" : "#5D5288"} width={15} glow={pick ? "soft" : "none"} />
           </span>
           {pending ? "Sealing…" : pick ? "Light it up · seal my vote" : "Mark a box first"}
         </button>

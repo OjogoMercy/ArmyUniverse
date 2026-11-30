@@ -342,7 +342,7 @@ function Results({ poll, edit }: { poll: AdminPoll; edit: () => void }) {
                 <span className="text-muted"><strong className="text-ink">{pct}%</strong> · {o.votes} {o.votes === 1 ? "vote" : "votes"}</span>
               </div>
               <div className="h-3 rounded-full bg-night overflow-hidden" aria-hidden>
-                <div className="h-full rounded-full" style={{ width: `${poll.total ? Math.max(pct, 1) : 0}%`, background: lead ? "#B9A0F8" : "#4A4E6A" }} />
+                <div className="h-full rounded-full" style={{ width: `${poll.total ? Math.max(pct, 1) : 0}%`, background: lead ? "#B69AFF" : "#5D5288" }} />
               </div>
             </div>
           );

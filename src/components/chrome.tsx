@@ -13,7 +13,9 @@ export function Logo({ href = "/", color = COLORS.lavender }: { href?: string; c
 
 export function Marquee({ text, tone = "lavender", tilt = true }: { text: string; tone?: "lavender" | "night"; tilt?: boolean }) {
   const toneClass =
-    tone === "lavender" ? "bg-lavender text-night" : "bg-surface text-ink border-y border-line";
+    tone === "lavender"
+      ? "bg-[linear-gradient(90deg,#B69AFF,#DCCBFF_35%,#F6C8E3_70%,#BFE0FF)] text-night"
+      : "bg-white/[0.04] text-lilac border-y border-line";
   return (
     <div aria-hidden className={`overflow-hidden ${toneClass} ${tilt ? "-rotate-[1.2deg] -mx-10" : ""}`}>
       <div className="au-mq py-2.5 sm:py-3 font-display font-extrabold text-[16px] sm:text-[22px] whitespace-nowrap">

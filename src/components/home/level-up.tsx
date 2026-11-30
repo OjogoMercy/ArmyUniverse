@@ -12,7 +12,7 @@ export function LevelUpMoment({ emoji, name, unlock }: { emoji: string; name: st
       aria-label="Level up"
       className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-5"
     >
-      <div className="relative overflow-hidden rounded-[22px] bg-lavender text-night p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="foil rounded-[22px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <span className="text-[44px] leading-none au-glow" aria-hidden>{emoji}</span>
           <div className="flex flex-col">

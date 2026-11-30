@@ -10,16 +10,17 @@ import { getMemberStatus } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 
 const FEATURES = [
-  { href: "/song-wars", no: "01 · SONG WARS", title: ["Two songs.", "One light."], body: "A bracket where every round is a face-off.", bg: "bg-paper text-night", tilt: -1.5 },
-  { href: "/trivia", no: "02 · DAILY TRIVIA", title: ["Five questions.", "One bead."], body: "Play daily to spell BORAHAE on your streak bracelet.", bg: "bg-rose text-night", tilt: 1, offset: true },
-  { href: "/polls", no: "03 · SEALED POLLS", title: ["Shape what", "we do next."], body: "Vote on fan projects. Only admins see the totals.", bg: "bg-blue text-night", tilt: -0.5 },
-  { href: "/me", no: "04 · YOUR ARMY ID", title: ["A photocard", "that’s yours."], body: "Deco your toploader, build your lightstick, collect charms.", bg: "bg-surface border border-line text-ink", tilt: 1.5, offset: true, dark: true },
+  { href: "/song-wars", no: "01 · SONG WARS", title: ["Two songs.", "One light."], body: "A bracket where every round is a face-off.", bg: "bg-[linear-gradient(150deg,#F28BC5,#F8C6E2_55%,#C4E1FF)] text-night", tilt: -1.5 },
+  { href: "/trivia", no: "02 · DAILY TRIVIA", title: ["Five questions.", "One bead."], body: "Play daily to spell BORAHAE on your streak bracelet.", bg: "bg-[linear-gradient(150deg,#72B8FF,#C4E1FF_70%,#DCCBFF)] text-night", tilt: 1, offset: true },
+  { href: "/polls", no: "03 · SEALED POLLS", title: ["Shape what", "we do next."], body: "Vote on fan projects. Only admins see the totals.", bg: "surface-community", tilt: -0.5 },
+  { href: "/me", no: "04 · YOUR ARMY ID", title: ["A photocard", "that’s yours."], body: "Deco your toploader, build your lightstick, collect charms.", bg: "bg-surface border border-lavender/30 text-ink shadow-[0_16px_40px_rgb(182_154_255/0.16)]", tilt: 1.5, offset: true, dark: true },
 ];
 
 export default function LandingPage() {
   return (
     <StickColourProvider>
-      <div className="au-stars min-h-dvh overflow-x-clip">
+      <div className="au-stars relative isolate min-h-dvh overflow-x-clip">
+        <div className="mood mood-home" aria-hidden />
         <SiteHeader />
 
         {/* HERO POSTER */}
@@ -39,7 +40,7 @@ export default function LandingPage() {
               where every ARMY is a light, and every vote, answer and Borahae makes the universe brighter.
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5">
-              <Link href="#join" className="inline-flex items-center gap-3 min-h-[60px] pl-2 pr-6 rounded-full bg-ink text-night no-underline font-semibold text-[17px] shadow-[0_0_28px_rgba(185,160,248,.3)]">
+              <Link href="#join" className="inline-flex items-center gap-3 min-h-[60px] pl-2 pr-6 rounded-full bg-ink text-night no-underline font-semibold text-[17px] shadow-[0_10px_30px_rgb(182_154_255/0.35)]">
                 <StickOrb />
                 Get your ARMY ID
               </Link>
@@ -90,7 +91,7 @@ export default function LandingPage() {
         {/* FAN ZONE */}
         <section id="fanzone" className="mx-auto max-w-[1280px] px-4 sm:px-8 pt-10 pb-20 sm:pb-24 flex flex-col gap-8">
           <h2 className="display text-[clamp(40px,5.4vw,72px)] tracking-[-0.045em] leading-[0.95]">
-            Fan <span className="serif-i text-lavender">zone</span>
+            Fan <span className="serif-i text-rose">zone</span>
           </h2>
           <Suspense fallback={<FanZone />}>
             <SavedFanZone />
@@ -115,7 +116,7 @@ async function JoinOrWelcome() {
   const me = await getMemberStatus();
   if (!me) return <JoinForm />;
   return (
-    <div className="rounded-[28px] bg-surface border border-line p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div className="rounded-[28px] bg-[linear-gradient(120deg,rgb(182_154_255/0.22),rgb(242_139_197/0.14))] border border-lavender/25 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
       <div className="flex flex-col gap-2">
         <span className="eyebrow text-muted">YOU ALREADY HAVE AN ARMY ID</span>
         <span className="display text-[32px] sm:text-[44px] leading-[0.95]">

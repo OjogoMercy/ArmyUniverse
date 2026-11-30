@@ -11,7 +11,7 @@ import { publicImageUrl } from "@/lib/images";
 import { SECONDS_PER_QUESTION, TRIVIA_LEVELS, levelName, type AttemptView, type TriviaToday } from "@/lib/trivia";
 
 const LETTERS = ["A", "B", "C", "D"];
-const CHIPS = ["#B9A0F8", "#829BFF", "#E9A7C7", "#F2EFEA"];
+const CHIPS = ["#B69AFF", "#72B8FF", "#F28BC5", "#F5F0FF"];
 const WORD = "BORAHAE";
 
 /** First level still playable today (skipping any just finished). */
@@ -95,15 +95,15 @@ function StartPanel({
 
   if (today.paused) {
     return (
-      <div className="rounded-[28px] bg-surface border border-lavender/50 p-6 sm:p-8 flex flex-col gap-2" role="status">
-        <span className="eyebrow text-lavender">BACK SOON</span>
+      <div className="rounded-[28px] surface-trivia border border-blue/40 p-6 sm:p-8 flex flex-col gap-2" role="status">
+        <span className="eyebrow text-blue">BACK SOON</span>
         <p className="text-[17px]">Today’s quiz is paused for a moment. Your streak is safe. Check back shortly.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-[28px] bg-surface border border-line p-5 sm:p-8 flex flex-col gap-6">
+    <div className="rounded-[28px] surface-trivia border border-blue/25 p-5 sm:p-8 flex flex-col gap-6 shadow-[0_20px_50px_rgb(10_20_50/0.35)]">
       {scoredToday && (
         <div className="rounded-2xl bg-paper text-night p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="status">
           <span className="flex flex-col">
@@ -136,7 +136,7 @@ function StartPanel({
                 LEVEL 0{l.difficulty}
                 <span className="flex gap-0.5" aria-hidden>
                   {[0, 1, 2].map((k) => (
-                    <Lightstick key={k} color={k < l.difficulty ? (sel ? "#10111B" : "#B9A0F8") : "transparent"} width={7} glow="none" />
+                    <Lightstick key={k} color={k < l.difficulty ? (sel ? "#17152E" : "#B69AFF") : "transparent"} width={7} glow="none" />
                   ))}
                 </span>
               </span>
@@ -158,7 +158,7 @@ function StartPanel({
           className="self-stretch sm:self-start inline-flex items-center justify-center gap-3 min-h-14 pl-1.5 pr-6 rounded-full bg-ink text-night font-semibold text-[16px] cursor-pointer disabled:opacity-60"
         >
           <span className="w-11 h-11 rounded-full bg-night flex items-center justify-center" aria-hidden>
-            <Lightstick color="#B9A0F8" width={15} />
+            <Lightstick color="#B69AFF" width={15} />
           </span>
           {pending ? "Loading…" : scoredToday ? "Practise this level" : "Start today’s set"}
           {!scoredToday && (
@@ -242,14 +242,14 @@ function PlayPanel({
   const img = publicImageUrl("content-images", q.image_path);
 
   return (
-    <div className="rounded-[28px] bg-surface border border-line p-5 sm:p-8 flex flex-col gap-5">
+    <div className="rounded-[28px] surface-trivia border border-blue/25 p-5 sm:p-8 flex flex-col gap-5 shadow-[0_20px_50px_rgb(10_20_50/0.35)]">
       <div className="flex items-center justify-between gap-3">
         <div className="flex gap-1.5" aria-label={`Question ${view.index + 1} of 5`}>
           {[0, 1, 2, 3, 4].map((i) => (
             <span
               key={i}
               className="w-7 sm:w-9 h-2 rounded-full"
-              style={{ background: i < view.history.length ? (view.history[i] ? "#F2EFEA" : "#E9A7C7") : i === view.index ? "#B9A0F8" : "#2C2F45" }}
+              style={{ background: i < view.history.length ? (view.history[i] ? "#F5F0FF" : "#F28BC5") : i === view.index ? "#B69AFF" : "#393160" }}
             />
           ))}
         </div>
@@ -262,13 +262,13 @@ function PlayPanel({
       <div className="flex items-start gap-4">
         <div className="relative w-[68px] h-[68px] shrink-0" role="timer" aria-label={`${shownLeft} seconds left`}>
           <svg viewBox="0 0 68 68" className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx="34" cy="34" r="30" fill="none" stroke="#2C2F45" strokeWidth="5" />
+            <circle cx="34" cy="34" r="30" fill="none" stroke="#393160" strokeWidth="5" />
             <circle
               cx="34"
               cy="34"
               r="30"
               fill="none"
-              stroke={shownLeft > 5 ? "#B9A0F8" : "#E9A7C7"}
+              stroke={shownLeft > 5 ? "#B69AFF" : "#F28BC5"}
               strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={C}
@@ -345,7 +345,7 @@ function DonePanel({ view, streak, reset }: { view: AttemptView; streak: number;
   const unlocked = view.scored && streak === 7;
   return (
     <div className="flex flex-col md:flex-row gap-4">
-      <div className="flex-1 rounded-[28px] bg-paper text-night p-6 sm:p-8 flex flex-col gap-2 -rotate-1">
+      <div className="flex-1 rounded-[28px] bg-[linear-gradient(140deg,#eaf4ff,#f5f0ff_60%,#ece3ff)] text-night p-6 sm:p-8 flex flex-col gap-2 -rotate-1 shadow-[0_16px_40px_rgb(114_184_255/0.2)]">
         <span className="font-mono text-[11px] tracking-[0.12em]">
           {view.scored ? "TODAY’S SET" : "PRACTICE"} · {levelName(view.difficulty).toUpperCase()}
         </span>
@@ -399,7 +399,7 @@ function Bracelet({ streak }: { streak: number }) {
             >
               {ch}
             </span>
-            {i < WORD.length - 1 && <span className="w-2 h-2 rounded-full mx-0.5" style={{ background: ["#B9A0F8", "#829BFF", "#FFFFFF"][i % 3] }} />}
+            {i < WORD.length - 1 && <span className="w-2 h-2 rounded-full mx-0.5" style={{ background: ["#B69AFF", "#72B8FF", "#FFFFFF"][i % 3] }} />}
           </span>
         ))}
       </span>
@@ -428,7 +428,7 @@ function Chart({ board }: { board: TriviaToday["board"] }) {
             <span
               className="font-mono text-[11px]"
               aria-label={r.move === null ? "new" : r.move > 0 ? `up ${r.move}` : r.move < 0 ? `down ${-r.move}` : "no change"}
-              style={{ color: r.me ? undefined : r.move && r.move > 0 ? "#829BFF" : r.move && r.move < 0 ? "#E9A7C7" : "#A5A8B8" }}
+              style={{ color: r.me ? undefined : r.move && r.move > 0 ? "#72B8FF" : r.move && r.move < 0 ? "#F28BC5" : "#AAA1C4" }}
             >
               {r.move === null ? "NEW" : r.move > 0 ? `▲${r.move}` : r.move < 0 ? `▼${-r.move}` : "—"}
             </span>

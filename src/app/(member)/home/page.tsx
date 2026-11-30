@@ -99,7 +99,8 @@ async function HomeContent() {
   const champion = sw?.tournament.phase === "complete" ? songTitle(sw.matches.find((m) => m.round_no === sw.tournament.rounds)?.winner ?? null) : "";
 
   return (
-    <main>
+    <main className="relative isolate">
+      <div className="mood mood-home" aria-hidden />
       <Marquee tone="night" tilt={false} text={marquee} />
       {me.level > me.level_seen && <LevelUpMoment emoji={lvl.emoji} name={lvl.name} unlock={lvl.unlock} />}
 
@@ -149,7 +150,7 @@ async function HomeContent() {
       {/* THE UNIVERSE TONIGHT + COLOUR */}
       <section aria-label="The shared universe" data-universe-scope className="mx-auto max-w-[1280px] px-4 sm:px-8 pb-10 flex flex-col lg:flex-row gap-4">
         <div
-          className="relative overflow-hidden lg:flex-[2_1_0] rounded-[28px] bg-deep border border-line min-h-[220px] sm:min-h-[280px] flex items-end p-6 sm:p-8"
+          className="relative overflow-hidden lg:flex-[2_1_0] rounded-[28px] bg-deep bg-[radial-gradient(90%_70%_at_50%_120%,rgb(182_154_255/0.22),transparent_70%)] border border-line min-h-[220px] sm:min-h-[280px] flex items-end p-6 sm:p-8"
           style={{ ["--u-default" as string]: uColour.hex }}
         >
           <UniverseDots count={me.lights_today} />
@@ -182,8 +183,8 @@ async function HomeContent() {
           <span className="eyebrow text-muted">{waiting ? `${waiting} ${waiting === 1 ? "THING" : "THINGS"} WAITING FOR YOU` : "ALL DONE FOR TODAY ✦"}</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-          <Link href="/song-wars" className="au-lift bg-paper text-night rounded-[22px] p-5 flex flex-col gap-3 no-underline md:-rotate-1">
-            <span className="eyebrow">SONG WARS · {swLabel}</span>
+          <Link href="/song-wars" className="au-lift surface-light text-night rounded-[22px] p-5 flex flex-col gap-3 no-underline md:-rotate-1 shadow-[0_12px_32px_rgb(242_139_197/0.18)]">
+            <span className="eyebrow text-[#B83C82]">SONG WARS · {swLabel}</span>
             {swLive && swNext ? (
               <>
                 <span className="display text-[28px] leading-[0.95]">
@@ -200,15 +201,15 @@ async function HomeContent() {
             )}
           </Link>
 
-          <Link href="/trivia" className="au-lift bg-rose text-night rounded-[22px] p-5 flex flex-col gap-3 no-underline md:mt-6 md:rotate-1">
+          <Link href="/trivia" className="au-lift bg-blue text-night rounded-[22px] p-5 flex flex-col gap-3 no-underline md:mt-6 md:rotate-1">
             <span className="eyebrow">DAILY TRIVIA · {scored ? `PLAYED ${scored.correct}/5` : "NOT PLAYED"}</span>
             <span className="display text-[26px] leading-[0.95]">{scored ? "Bead earned today ✦" : "Keep the bracelet going"}</span>
             <Bracelet streak={trivia?.streak ?? 0} />
             <span className="text-[13px]">5 questions · 15 seconds each · one bead per day</span>
           </Link>
 
-          <Link href="/polls" className="au-lift bg-surface border border-line text-ink rounded-[22px] p-5 flex flex-col gap-3 no-underline md:-rotate-[0.5deg]">
-            <span className="eyebrow text-lavender">BALLOT · {openPolls.length} OPEN</span>
+          <Link href="/polls" className="au-lift surface-wars border border-rose/30 text-ink rounded-[22px] p-5 flex flex-col gap-3 no-underline md:-rotate-[0.5deg]">
+            <span className="eyebrow text-rose">BALLOT · {openPolls.length} OPEN</span>
             {unvoted[0] ? (
               <>
                 <span className="text-[18px] font-semibold leading-snug">{unvoted[0].title}</span>
@@ -226,11 +227,12 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* WHILE YOU WERE AWAY + PODIUM */}
-      <section className="mx-auto max-w-[1280px] px-4 sm:px-8 pb-16 flex flex-col lg:flex-row gap-6">
+      {/* WHILE YOU WERE AWAY + PODIUM: the warm community band */}
+      <section aria-label="Community" className="mx-auto max-w-[1280px] px-4 sm:px-8 pb-16">
+        <div className="surface-community rounded-[32px] p-5 sm:p-8 flex flex-col lg:flex-row gap-6">
         <div className="lg:flex-[3_1_0] flex flex-col gap-4">
           <h2 className="display text-[clamp(32px,4vw,48px)] leading-[0.95]">
-            While you were <span className="serif-i text-lavender">away</span>
+            While you were <span className="serif-i text-[#B83C82]">away</span>
           </h2>
           <ol className="flex flex-col">
             {feed
@@ -238,23 +240,24 @@ async function HomeContent() {
               .filter((x) => x.line)
               .slice(0, 8)
               .map(({ e, line }, i) => (
-                <li key={i} className="grid grid-cols-[36px_1fr_auto] gap-3 items-baseline py-3 border-b border-line">
-                  <span className="font-mono text-[12px] text-faint">{String(i + 1).padStart(2, "0")}</span>
+                <li key={i} className="grid grid-cols-[36px_1fr_auto] gap-3 items-baseline py-3 border-b border-night/10 last:border-b-0">
+                  <span className="font-mono text-[12px] text-ink-soft">{String(i + 1).padStart(2, "0")}</span>
                   <span className="text-[15px]">
                     <strong>{line![0]}</strong> {line![1]}
                   </span>
-                  <span className="font-mono text-[11px] text-faint">{timeAgo(e.at, now)}</span>
+                  <span className="font-mono text-[11px] text-ink-soft">{timeAgo(e.at, now)}</span>
                 </li>
               ))}
-            {feed.length === 0 && <li className="text-muted text-[15px] py-3">Quiet so far. Go make some noise.</li>}
+            {feed.length === 0 && <li className="text-ink-soft text-[15px] py-3">Quiet so far. Go make some noise.</li>}
           </ol>
         </div>
-        <div className="lg:flex-[2_1_0] rounded-[28px] bg-surface border border-line p-5 sm:p-6 flex flex-col gap-4">
-          <h2 className="eyebrow text-muted">THIS WEEK’S TRIVIA PODIUM</h2>
+        <div className="lg:flex-[2_1_0] rounded-[24px] bg-white/70 border border-white p-5 sm:p-6 flex flex-col gap-4 shadow-[0_10px_30px_rgb(23_21_46/0.08)]">
+          <h2 className="eyebrow text-ink-soft">THIS WEEK’S TRIVIA PODIUM</h2>
           <Podium board={trivia?.board ?? []} />
-          <Link href="/trivia" className="self-start font-mono text-[12px] font-semibold tracking-[0.08em] no-underline text-lavender">
+          <Link href="/trivia" className="self-start font-mono text-[12px] font-semibold tracking-[0.08em] no-underline text-violet-ink">
             FULL LEADERBOARD →
           </Link>
+        </div>
         </div>
       </section>
     </main>
@@ -310,36 +313,36 @@ function StardustProgress({
 
   return (
     <section id="stardust" aria-label="Daily Stardust progress" className="mx-auto max-w-[1280px] px-4 sm:px-8 pb-10 scroll-mt-20">
-      <div className="rounded-[28px] bg-surface border border-line p-5 sm:p-7 flex flex-col lg:flex-row gap-6">
+      <div className="surface-light rounded-[28px] p-5 sm:p-7 flex flex-col lg:flex-row gap-6 shadow-[0_16px_40px_rgb(12_10_30/0.35)]">
         <div className="flex-1 flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3 flex-wrap">
-            <span className="eyebrow text-muted">DAILY STARDUST</span>
-            <span className="font-mono text-[13px] text-lavender font-semibold">+{me.today_stardust} today</span>
+            <span className="eyebrow text-ink-soft">DAILY STARDUST</span>
+            <span className="font-mono text-[13px] text-violet-ink font-semibold">+{me.today_stardust} today</span>
           </div>
           <span className="text-[17px] font-semibold">
             {lvl.emoji} {lvl.name} ·{" "}
             {next ? (
-              <span className="text-muted font-normal">
+              <span className="text-ink-soft font-normal">
                 {me.lifetime_stardust} / {next.min} to {next.emoji} {next.name} · {next.min - me.lifetime_stardust} to go
               </span>
             ) : (
-              <span className="text-muted font-normal">{me.lifetime_stardust.toLocaleString("en-US")} lifetime Stardust</span>
+              <span className="text-ink-soft font-normal">{me.lifetime_stardust.toLocaleString("en-US")} lifetime Stardust</span>
             )}
           </span>
-          <div className="h-3 rounded-full bg-night overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress to next level">
-            <div className="h-full rounded-full bg-lavender shadow-[0_0_12px_#B9A0F8]" style={{ width: `${pct}%` }} />
+          <div className="h-3 rounded-full bg-night/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress to next level">
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#8F6BFF,#B69AFF_55%,#F28BC5)]" style={{ width: `${pct}%` }} />
           </div>
-          <p className="text-[14px] text-muted">{nudge}</p>
+          <p className="text-[14px] text-ink-soft">{nudge}</p>
         </div>
         <ul className="lg:w-[420px] flex flex-col gap-1.5" aria-label="Today's checklist">
           {items.map((it) => (
             <li key={it.label}>
-              <Link href={it.href} className={`flex items-center gap-3 min-h-11 px-3 rounded-xl no-underline ${it.done ? "bg-night/50" : "bg-night hover:bg-raised"}`}>
-                <span aria-hidden className={`w-6 h-6 rounded-md flex items-center justify-center text-[12px] font-bold ${it.done ? "bg-ink text-night" : "border-2 border-dashed border-line-3"}`}>
+              <Link href={it.href} className={`flex items-center gap-3 min-h-11 px-3 rounded-xl no-underline ${it.done ? "bg-white/35" : "bg-white/80 hover:bg-white shadow-[0_1px_0_rgb(23_21_46/0.06)]"}`}>
+                <span aria-hidden className={`w-6 h-6 rounded-md flex items-center justify-center text-[12px] font-bold ${it.done ? "bg-night text-ink" : "border-2 border-dashed border-ink-soft/50"}`}>
                   {it.done ? "✓" : ""}
                 </span>
-                <span className={`flex-1 text-[14px] ${it.done ? "text-muted line-through decoration-1" : ""}`}>{it.label}</span>
-                <span className="font-mono text-[12px] text-lavender">{it.value}</span>
+                <span className={`flex-1 text-[14px] ${it.done ? "text-ink-soft line-through decoration-1" : ""}`}>{it.label}</span>
+                <span className="font-mono text-[12px] text-violet-ink font-semibold">{it.value}</span>
               </Link>
             </li>
           ))}
@@ -367,7 +370,7 @@ function Bracelet({ streak }: { streak: number }) {
 
 function Podium({ board }: { board: TriviaToday["board"] }) {
   const top = board.filter((r) => r.rank <= 3).slice(0, 3);
-  if (top.length === 0) return <p className="text-[14px] text-muted">No scores yet this week.</p>;
+  if (top.length === 0) return <p className="text-[14px] text-ink-soft">No scores yet this week.</p>;
   const order = [top[1], top[0], top[2]].filter(Boolean);
   const heights: Record<number, string> = { 1: "h-36", 2: "h-28", 3: "h-20" };
   const colours: Record<number, string> = { 1: "bg-lavender", 2: "bg-blue", 3: "bg-rose" };
@@ -377,7 +380,7 @@ function Podium({ board }: { board: TriviaToday["board"] }) {
         <div key={r.nickname} className="flex flex-col items-center gap-1.5 min-w-0">
           <Avatar avatarPath={r.avatar_path} planet="lilac-moon" nickname={r.nickname} size={36} />
           <span className="text-[12px] font-semibold truncate max-w-full">{r.nickname}</span>
-          <span className="font-mono text-[11px] text-muted">{r.points.toLocaleString("en-US")}</span>
+          <span className="font-mono text-[11px] text-ink-soft">{r.points.toLocaleString("en-US")}</span>
           <div className={`w-full ${heights[r.rank] ?? "h-16"} ${colours[r.rank] ?? "bg-raised"} rounded-t-xl flex items-start justify-center pt-2 display text-[28px] text-night`}>{r.rank}</div>
         </div>
       ))}
@@ -415,7 +418,7 @@ function UniverseDots({ count }: { count: number }) {
               top: `${d.top}%`,
               width: d.size,
               height: d.size,
-              background: real ? "var(--u-colour, var(--u-default))" : "#3A3E58",
+              background: real ? "var(--u-colour, var(--u-default))" : "#4A4072",
               boxShadow: real ? `0 0 ${d.size * 2 + 4}px var(--u-colour, var(--u-default))` : undefined,
               animationDelay: `${d.delay}s`,
             }}

@@ -53,11 +53,11 @@ export function SiteHeader() {
         {/* Phone/tablet menu */}
         <details className="lg:hidden relative">
           <summary className="list-none [&::-webkit-details-marker]:hidden flex items-center justify-center w-11 h-11 rounded-full border border-line cursor-pointer" aria-label="Menu">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="#F2EFEA" strokeWidth="2" strokeLinecap="round">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="#F5F0FF" strokeWidth="2" strokeLinecap="round">
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </summary>
-          <div className="absolute right-0 top-14 z-40 w-56 rounded-2xl border border-line bg-surface p-2 flex flex-col shadow-[0_20px_40px_rgba(0,0,0,.4)]">
+          <div className="absolute right-0 top-14 z-40 w-56 rounded-2xl border border-line bg-cosmic p-2 flex flex-col shadow-[0_20px_40px_rgba(0,0,0,.4)]">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="px-4 py-3 rounded-xl no-underline hover:bg-raised">
                 {l.label}

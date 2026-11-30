@@ -4,11 +4,11 @@ import { fieldSize, roundName } from "./song-wars";
 import { levelName } from "./trivia";
 
 export const UNIVERSE_COLOURS = [
-  { slug: "lavender", name: "Lavender", short: "LAV", hex: "#B9A0F8" },
-  { slug: "blue", name: "Electric blue", short: "BLUE", hex: "#829BFF" },
-  { slug: "rose", name: "Soft rose", short: "ROSE", hex: "#E9A7C7" },
-  { slug: "ivory", name: "Warm ivory", short: "IVORY", hex: "#F2EFEA" },
-  { slug: "silver", name: "Moon silver", short: "SILVER", hex: "#A5A8B8" },
+  { slug: "lavender", name: "Lavender", short: "LAV", hex: "#B69AFF" },
+  { slug: "blue", name: "Electric blue", short: "BLUE", hex: "#72B8FF" },
+  { slug: "rose", name: "Soft rose", short: "ROSE", hex: "#F28BC5" },
+  { slug: "ivory", name: "Warm ivory", short: "IVORY", hex: "#F5F0FF" },
+  { slug: "silver", name: "Moon silver", short: "SILVER", hex: "#AAA1C4" },
 ] as const;
 
 export function universeColour(slug: string | null | undefined) {

@@ -155,7 +155,7 @@ export function initials(title: string) {
   );
 }
 
-const TILES = ["#2A2440", "#33242F", "#1E2A4A", "#262A3D", "#2F2638", "#232B48", "#36262F", "#28233F"];
+const TILES = ["#2E2552", "#3B2347", "#1B3160", "#272C55", "#33264F", "#1F2F5C", "#40224A", "#2C2552"];
 export function tileColour(index: number) {
   return TILES[index % TILES.length];
 }

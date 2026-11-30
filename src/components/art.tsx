@@ -50,15 +50,15 @@ export function Lightstick({
         <ellipse cx="17" cy="18" rx="5" ry="3" fill="#FFFFFF" opacity="0.55" transform="rotate(-30 17 18)" />
       )}
       <path d={SPARKLE} fill="#FFFFFF" />
-      {detailed && <rect x="15" y="44" width="18" height="8" rx="3" fill="#3A3E58" />}
+      {detailed && <rect x="15" y="44" width="18" height="8" rx="3" fill="#4A4072" />}
       <rect
         x="18"
         y={detailed ? 51 : 46}
         width="12"
         height={detailed ? 40 : 44}
         rx="5"
-        fill={detailed ? "#23263A" : "#2C2F45"}
-        stroke={detailed ? "#4A4E6A" : undefined}
+        fill={detailed ? "#2A2350" : "#393160"}
+        stroke={detailed ? "#5D5288" : undefined}
       />
       {detailed && <rect x="22" y="60" width="4" height="10" rx="2" fill={color} />}
     </svg>
@@ -69,7 +69,7 @@ export function MiniStick({ color, className, style }: { color: string; classNam
   return (
     <svg viewBox="0 0 48 96" width="14" height="28" aria-hidden className={className} style={{ filter: `drop-shadow(0 0 6px ${color})`, ...style }}>
       <circle cx="24" cy="26" r="18" fill={color} />
-      <rect x="18" y="44" width="12" height="46" rx="5" fill="#2C2F45" />
+      <rect x="18" y="44" width="12" height="46" rx="5" fill="#393160" />
     </svg>
   );
 }
@@ -89,7 +89,7 @@ export function Planet({
 }) {
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
-      <circle cx="24" cy="24" r="14" fill={c1} stroke={outline ? "#10111B" : undefined} strokeWidth={outline ? 1.5 : 0} />
+      <circle cx="24" cy="24" r="14" fill={c1} stroke={outline ? "#17152E" : undefined} strokeWidth={outline ? 1.5 : 0} />
       {shine && <circle cx="19" cy="19" r="3" fill="#FFFFFF" opacity="0.35" />}
       <ellipse
         cx="24"

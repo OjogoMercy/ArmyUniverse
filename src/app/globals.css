@@ -1,28 +1,45 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------
-   Army Universe design tokens (from the design file)
+   Electric Universe design tokens
+   Night Violet #17152E · Cosmic Purple #29204A · Electric Lavender #B69AFF
+   ARMY Pink #F28BC5 · Starlight Blue #72B8FF · Cloud White #F5F0FF
+   Soft Lilac #DCCBFF · Muted Lavender #AAA1C4
+   Colours are real CSS variables (not inlined) so a section — the admin
+   Control Centre — can swap in its own neutral set.
    --------------------------------------------------------------- */
-@theme inline {
-  --color-night: #10111b;
-  --color-deep: #0b0c14;
-  --color-surface: #191b2b;
-  --color-raised: #222538;
-  --color-line: #2c2f45;
-  --color-line-2: #3a3e58;
-  --color-line-3: #4a4e6a;
-  --color-ink: #f2efea;
-  --color-paper: #f2efea;
-  --color-muted: #a5a8b8;
-  --color-faint: #8a8d9f;
-  --color-ink-soft: #4a4e6a;
-  --color-lavender: #b9a0f8;
-  --color-blue: #829bff;
-  --color-rose: #e9a7c7;
-  --color-ok-bg: #1c2440;
-  --color-warn-bg: #2a2440;
-  --color-err-bg: #33202c;
+@theme {
+  /* Foundations: violet base, translucent layers so the light mesh shows through. */
+  --color-night: #17152e;
+  --color-deep: #120f27;
+  --color-surface: rgb(41 32 74 / 0.62);
+  --color-cosmic: #29204a;
+  --color-raised: rgb(58 46 104 / 0.72);
+  --color-line: rgb(220 203 255 / 0.13);
+  --color-line-2: rgb(220 203 255 / 0.22);
+  --color-line-3: rgb(220 203 255 / 0.34);
 
+  /* Text + light surfaces */
+  --color-ink: #f5f0ff;
+  --color-paper: #f5f0ff;
+  --color-lilac: #dccbff;
+  --color-muted: #aaa1c4;
+  --color-faint: #8e86ad;
+  --color-ink-soft: #5b5478;
+  --color-violet-ink: #5a3fc0;
+
+  /* Accents: violet = brand/actions, pink = community/celebration, blue = trivia/info */
+  --color-lavender: #b69aff;
+  --color-rose: #f28bc5;
+  --color-blue: #72b8ff;
+
+  /* Status tints */
+  --color-ok-bg: rgb(114 184 255 / 0.16);
+  --color-warn-bg: rgb(182 154 255 / 0.16);
+  --color-err-bg: rgb(242 139 197 / 0.16);
+}
+
+@theme inline {
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-serif: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -36,6 +53,20 @@
   body {
     background: var(--color-night);
   }
+  /* Ambient gradient mesh: violet top-left, pink top-right, blue low.
+     A fixed layer (not background-attachment: fixed, which phones ignore). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 50% at 6% -4%, rgb(182 154 255 / 0.3), transparent 70%),
+      radial-gradient(55% 42% at 104% 14%, rgb(242 139 197 / 0.18), transparent 70%),
+      radial-gradient(70% 55% at 30% 108%, rgb(114 184 255 / 0.16), transparent 72%),
+      linear-gradient(180deg, #1c1840 0%, #17152e 42%, #161334 100%);
+  }
   a {
     color: inherit;
   }
@@ -48,7 +79,7 @@
     color: var(--color-faint);
   }
   .au-paper input::placeholder {
-    color: #6e7186;
+    color: #7A7299;
   }
 }
 
@@ -77,13 +108,135 @@
 /* ---------------------------------------------------------------
    Motifs + animations (ported from the design)
    --------------------------------------------------------------- */
+/* A sparse starfield: white, lilac, pink and blue specks. */
 .au-stars {
   background-image:
-    radial-gradient(1.5px 1.5px at 20px 30px, rgba(242, 239, 234, 0.5) 50%, transparent 51%),
-    radial-gradient(1px 1px at 140px 90px, rgba(242, 239, 234, 0.35) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 220px 170px, rgba(185, 160, 248, 0.5) 50%, transparent 51%);
+    radial-gradient(1.5px 1.5px at 20px 30px, rgb(245 240 255 / 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 140px 90px, rgb(220 203 255 / 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 220px 170px, rgb(242 139 197 / 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90px 200px, rgb(114 184 255 / 0.4) 50%, transparent 51%);
   background-size: 260px 230px;
 }
+
+/* Component classes live in a layer so Tailwind utilities can still override them. */
+@layer components {
+/* ---------------------------------------------------------------
+   Section moods: a soft light wash at the top of each area.
+   Put <div class="mood mood-*" aria-hidden /> first inside a
+   `relative isolate` container.
+   --------------------------------------------------------------- */
+.mood {
+  position: absolute;
+  top: -4rem; /* reach under the translucent sticky header */
+  left: 50%;
+  width: 100vw; /* full bleed even inside a max-width main (layouts clip x-overflow) */
+  transform: translateX(-50%);
+  height: min(120vh, 1100px);
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+/* Home: violet + pink, immersive and welcoming */
+.mood-home {
+  background:
+    radial-gradient(55% 60% at 12% 8%, rgb(182 154 255 / 0.34), transparent 70%),
+    radial-gradient(45% 50% at 88% 22%, rgb(242 139 197 / 0.26), transparent 70%),
+    radial-gradient(40% 40% at 55% 70%, rgb(220 203 255 / 0.1), transparent 70%);
+}
+/* Song Wars: energetic pink + electric blue */
+.mood-wars {
+  background:
+    radial-gradient(50% 55% at 8% 10%, rgb(242 139 197 / 0.36), transparent 70%),
+    radial-gradient(50% 55% at 95% 18%, rgb(114 184 255 / 0.32), transparent 70%),
+    radial-gradient(35% 35% at 50% 60%, rgb(182 154 255 / 0.12), transparent 70%);
+}
+/* Trivia: playful blue + lavender */
+.mood-trivia {
+  background:
+    radial-gradient(55% 55% at 15% 10%, rgb(114 184 255 / 0.34), transparent 70%),
+    radial-gradient(45% 50% at 90% 25%, rgb(182 154 255 / 0.28), transparent 70%);
+}
+/* Profile: purple + pastel */
+.mood-profile {
+  background:
+    radial-gradient(55% 55% at 20% 6%, rgb(182 154 255 / 0.32), transparent 70%),
+    radial-gradient(40% 45% at 85% 12%, rgb(220 203 255 / 0.2), transparent 70%),
+    radial-gradient(40% 40% at 70% 55%, rgb(242 139 197 / 0.14), transparent 70%);
+}
+/* Community (polls): warm pink + lilac */
+.mood-community {
+  background:
+    radial-gradient(55% 55% at 10% 8%, rgb(242 139 197 / 0.32), transparent 70%),
+    radial-gradient(45% 50% at 92% 20%, rgb(220 203 255 / 0.24), transparent 70%);
+}
+
+/* ---------------------------------------------------------------
+   Light surfaces for contrast (dark text on Cloud White / Soft Lilac)
+   --------------------------------------------------------------- */
+.surface-light {
+  background: linear-gradient(140deg, #f5f0ff 0%, #ece3ff 60%, #f6e6f4 100%);
+  color: #17152e;
+}
+.surface-community {
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgb(242 139 197 / 0.32), transparent 70%),
+    linear-gradient(160deg, #f8eef9 0%, #efe5ff 100%);
+  color: #17152e;
+}
+.surface-trivia {
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgb(114 184 255 / 0.22), transparent 70%),
+    radial-gradient(60% 80% at 100% 100%, rgb(182 154 255 / 0.2), transparent 70%),
+    rgb(41 32 74 / 0.62);
+}
+.surface-wars {
+  background:
+    radial-gradient(60% 80% at 0% 0%, rgb(242 139 197 / 0.2), transparent 70%),
+    radial-gradient(60% 80% at 100% 100%, rgb(114 184 255 / 0.2), transparent 70%),
+    rgb(41 32 74 / 0.62);
+}
+
+/* ---------------------------------------------------------------
+   Collectibles (badges, champions): pastel foil with a slow sheen
+   --------------------------------------------------------------- */
+.foil {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dccbff 0%, #f6c8e3 38%, #bfe0ff 72%, #e9dcff 100%);
+  color: #17152e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 8px 24px rgb(23 21 46 / 0.25);
+}
+.foil > * {
+  position: relative;
+  z-index: 1;
+}
+.foil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.55) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: au-holo 6s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------
+   Admin: functional neutral surfaces, restrained purple accents
+   --------------------------------------------------------------- */
+.theme-admin {
+  --color-night: #151420;
+  --color-deep: #11101a;
+  --color-surface: #1d1c2a;
+  --color-raised: #272538;
+  --color-line: #2e2c40;
+  --color-line-2: #3a3850;
+  --color-line-3: #4b4966;
+  --color-muted: #a6a3ba;
+  --color-faint: #858299;
+  background: var(--color-night);
+}
+} /* end @layer components */
 
 @keyframes au-mq {
   to {
@@ -194,9 +347,9 @@
   background: linear-gradient(
     115deg,
     transparent 28%,
-    rgba(185, 160, 248, 0.3) 40%,
-    rgba(130, 155, 255, 0.26) 50%,
-    rgba(233, 167, 199, 0.3) 60%,
+    rgba(182, 154, 255, 0.3) 40%,
+    rgba(114, 184, 255, 0.26) 50%,
+    rgba(242, 139, 197, 0.3) 60%,
     transparent 72%
   );
   background-size: 260% 100%;
@@ -221,7 +374,8 @@
   .au-glow,
   .au-twinkle,
   .au-raised,
-  .au-holo::after {
+  .au-holo::after,
+  .foil::after {
     animation: none;
   }
 }

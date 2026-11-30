@@ -11,7 +11,7 @@ export function LightstickPlayground() {
   const [wave, setWave] = useState(false);
 
   return (
-    <div className="relative flex flex-col items-center gap-5 sm:gap-6 px-5 sm:px-6 pt-8 pb-6 rounded-[28px] bg-surface border border-line">
+    <div className="relative flex flex-col items-center gap-5 sm:gap-6 px-5 sm:px-6 pt-8 pb-6 rounded-[28px] bg-[linear-gradient(160deg,rgb(58_46_104/0.75),rgb(41_32_74/0.6))] border border-lilac/15 shadow-[0_24px_60px_rgb(12_10_30/0.45)] backdrop-blur-sm">
       <svg
         className="au-spin absolute -right-3 -top-6 sm:-right-6 sm:-top-9 w-20 h-20 sm:w-[110px] sm:h-[110px]"
         viewBox="0 0 140 140"
@@ -20,11 +20,11 @@ export function LightstickPlayground() {
         <defs>
           <path id="mn-stamp" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0" />
         </defs>
-        <circle cx="70" cy="70" r="68" fill="#E9A7C7" />
-        <text fontFamily="var(--font-jetbrains), monospace" fontSize="11" fontWeight="600" letterSpacing="3.2" fill="#10111B">
+        <circle cx="70" cy="70" r="68" fill="#F28BC5" />
+        <text fontFamily="var(--font-jetbrains), monospace" fontSize="11" fontWeight="600" letterSpacing="3.2" fill="#17152E">
           <textPath href="#mn-stamp">TAP · PICK A COLOUR · START THE WAVE · </textPath>
         </text>
-        <path d="M70 50 L75 65 L90 70 L75 75 L70 90 L65 75 L50 70 L65 65 Z" fill="#10111B" />
+        <path d="M70 50 L75 65 L90 70 L75 75 L70 90 L65 75 L50 70 L65 65 Z" fill="#17152E" />
       </svg>
 
       <span className="self-start eyebrow text-muted">Your lightstick</span>
@@ -43,7 +43,7 @@ export function LightstickPlayground() {
               aria-pressed={on}
               onClick={() => setKey(c.key)}
               className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full bg-transparent font-mono text-[12px] font-semibold tracking-[0.08em] cursor-pointer"
-              style={{ border: `1.5px solid ${on ? "#F2EFEA" : "#2C2F45"}` }}
+              style={{ border: `1.5px solid ${on ? "#F5F0FF" : "#393160"}` }}
             >
               <span aria-hidden className="w-3.5 h-3.5 rounded-full" style={{ background: c.hex, boxShadow: `0 0 10px ${c.hex}` }} />
               {c.label.toUpperCase()}

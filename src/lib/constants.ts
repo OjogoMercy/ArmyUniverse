@@ -2,28 +2,28 @@
 // (slugs) must match the checks in supabase/migrations.
 
 export const COLORS = {
-  night: "#10111B",
-  surface: "#191B2B",
-  raised: "#222538",
-  line: "#2C2F45",
-  line2: "#3A3E58",
-  line3: "#4A4E6A",
-  ink: "#F2EFEA",
-  muted: "#A5A8B8",
-  faint: "#8A8D9F",
-  lavender: "#B9A0F8",
-  blue: "#829BFF",
-  rose: "#E9A7C7",
+  night: "#17152E",
+  surface: "#211B3D",
+  raised: "#2B2350",
+  line: "#393160",
+  line2: "#4A4072",
+  line3: "#5D5288",
+  ink: "#F5F0FF",
+  muted: "#AAA1C4",
+  faint: "#8E86AD",
+  lavender: "#B69AFF",
+  blue: "#72B8FF",
+  rose: "#F28BC5",
   white: "#FFFFFF",
 } as const;
 
 export const PLANETS = [
-  { slug: "lilac-moon", name: "Lilac Moon", c1: "#B9A0F8", c2: "#E9A7C7" },
-  { slug: "stardust", name: "Stardust", c1: "#E9A7C7", c2: "#B9A0F8" },
-  { slug: "nebula", name: "Nebula", c1: "#829BFF", c2: "#E9A7C7" },
-  { slug: "comet", name: "Comet", c1: "#A5A8B8", c2: "#829BFF" },
-  { slug: "moonbeam", name: "Moonbeam", c1: "#FFFFFF", c2: "#B9A0F8" },
-  { slug: "galaxy", name: "Galaxy", c1: "#3A3E58", c2: "#E9A7C7" },
+  { slug: "lilac-moon", name: "Lilac Moon", c1: "#B69AFF", c2: "#F28BC5" },
+  { slug: "stardust", name: "Stardust", c1: "#F28BC5", c2: "#B69AFF" },
+  { slug: "nebula", name: "Nebula", c1: "#72B8FF", c2: "#F28BC5" },
+  { slug: "comet", name: "Comet", c1: "#AAA1C4", c2: "#72B8FF" },
+  { slug: "moonbeam", name: "Moonbeam", c1: "#FFFFFF", c2: "#B69AFF" },
+  { slug: "galaxy", name: "Galaxy", c1: "#4A4072", c2: "#F28BC5" },
 ] as const;
 export type PlanetSlug = (typeof PLANETS)[number]["slug"];
 

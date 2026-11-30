@@ -401,7 +401,7 @@ function Importer({ categories, close }: { categories: Category[]; close: () => 
           {parsed.errors.length > 0 && <span className="text-rose"> · {parsed.errors.length} with problems</span>}
         </span>
         <label className="flex items-center gap-2 text-[14px] cursor-pointer">
-          <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="w-5 h-5 accent-[#B9A0F8]" />
+          <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="w-5 h-5 accent-[#B69AFF]" />
           Publish straight away
         </label>
       </div>

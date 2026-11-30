@@ -2,12 +2,12 @@ import { Planet } from "./art";
 import { Photocard } from "./photocard";
 
 export const ORBS = [
-  { slug: "lavender", name: "Lavender", short: "LAV", hex: "#B9A0F8" },
-  { slug: "rose", name: "Soft rose", short: "ROSE", hex: "#E9A7C7" },
-  { slug: "blue", name: "Electric blue", short: "BLUE", hex: "#829BFF" },
-  { slug: "ivory", name: "Warm ivory", short: "IVORY", hex: "#F2EFEA" },
+  { slug: "lavender", name: "Lavender", short: "LAV", hex: "#B69AFF" },
+  { slug: "rose", name: "Soft rose", short: "ROSE", hex: "#F28BC5" },
+  { slug: "blue", name: "Electric blue", short: "BLUE", hex: "#72B8FF" },
+  { slug: "ivory", name: "Warm ivory", short: "IVORY", hex: "#F5F0FF" },
   { slug: "white", name: "Starlight", short: "WHITE", hex: "#FFFFFF" },
-  { slug: "moon-silver", name: "Moon silver", short: "SILVER", hex: "#A5A8B8" },
+  { slug: "moon-silver", name: "Moon silver", short: "SILVER", hex: "#AAA1C4" },
 ] as const;
 
 export const CHARMS = [
@@ -24,12 +24,12 @@ export const EFFECTS = [
 ] as const;
 
 export const STICKERS = [
-  { slug: "tape", label: "WASHI TAPE", colour: "#E9A7C7" },
-  { slug: "heart", label: "♥ HEART", colour: "#F2EFEA" },
-  { slug: "word", label: "BORAHAE", colour: "#B9A0F8" },
-  { slug: "star", label: "✦ STAR", colour: "#829BFF" },
-  { slug: "planet", label: "PLANET", colour: "#F2EFEA" },
-  { slug: "seven", label: "“7” BADGE", colour: "#F2EFEA" },
+  { slug: "tape", label: "WASHI TAPE", colour: "#F28BC5" },
+  { slug: "heart", label: "♥ HEART", colour: "#F5F0FF" },
+  { slug: "word", label: "BORAHAE", colour: "#B69AFF" },
+  { slug: "star", label: "✦ STAR", colour: "#72B8FF" },
+  { slug: "planet", label: "PLANET", colour: "#F5F0FF" },
+  { slug: "seven", label: "“7” BADGE", colour: "#F5F0FF" },
 ] as const;
 
 export function orbHex(slug: string) {
@@ -53,9 +53,9 @@ export function StudioLightstick({ orb, charm, effect, size = 120, title }: { or
       <circle cx="60" cy="60" r="44" fill={hex} stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="2" />
       <ellipse cx="44" cy="42" rx="11" ry="7" fill="#FFFFFF" opacity="0.45" transform="rotate(-30 44 42)" />
       <path d={c.d} fill="#FFFFFF" />
-      {effect === "orbit-ring" && <ellipse cx="60" cy="62" rx="58" ry="14" fill="none" stroke="#F2EFEA" strokeOpacity="0.85" strokeWidth="2.5" transform="rotate(-16 60 62)" />}
-      <rect x="38" y="104" width="44" height="18" rx="7" fill="#3A3E58" />
-      <rect x="45" y="120" width="30" height="110" rx="12" fill="#23263A" stroke="#4A4E6A" />
+      {effect === "orbit-ring" && <ellipse cx="60" cy="62" rx="58" ry="14" fill="none" stroke="#F5F0FF" strokeOpacity="0.85" strokeWidth="2.5" transform="rotate(-16 60 62)" />}
+      <rect x="38" y="104" width="44" height="18" rx="7" fill="#4A4072" />
+      <rect x="45" y="120" width="30" height="110" rx="12" fill="#2A2350" stroke="#5D5288" />
       <rect x="55" y="140" width="10" height="26" rx="5" fill={hex} />
     </svg>
   );
@@ -87,7 +87,7 @@ export function DecoratedCard({
     <div className="relative">
       <div
         className="relative p-3 rounded-[22px] border-[1.5px] border-ink/40 bg-ink/5 rotate-2"
-        style={starFrame ? { background: "linear-gradient(135deg,#F7E7A8,#B9A0F8 45%,#E9A7C7)", borderColor: "transparent" } : undefined}
+        style={starFrame ? { background: "linear-gradient(135deg,#F7E7A8,#B69AFF 45%,#F28BC5)", borderColor: "transparent" } : undefined}
       >
         {has("tape") && <span aria-hidden className="absolute -top-3 left-1/2 -translate-x-1/2 w-[110px] h-[24px] bg-rose/80 -rotate-6 z-10" />}
         <Photocard nickname={nickname} planet={planet} subtitle={subtitle} tagRight={tagRight} photoUrl={photoUrl} holo={holo} size="md" />
@@ -99,12 +99,12 @@ export function DecoratedCard({
       </div>
       {has("heart") && (
         <span aria-hidden className="absolute -left-3 top-16 w-11 h-11 rounded-full bg-ink flex items-center justify-center -rotate-12 shadow-lg">
-          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="#E9A7C7" /></svg>
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="#F28BC5" /></svg>
         </span>
       )}
       {has("star") && (
-        <svg aria-hidden viewBox="0 0 24 24" width="40" height="40" className="absolute -right-4 top-6 rotate-12" style={{ filter: "drop-shadow(0 0 8px #829BFF)" }}>
-          <path d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z" fill="#829BFF" />
+        <svg aria-hidden viewBox="0 0 24 24" width="40" height="40" className="absolute -right-4 top-6 rotate-12" style={{ filter: "drop-shadow(0 0 8px #72B8FF)" }}>
+          <path d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z" fill="#72B8FF" />
         </svg>
       )}
       {has("word") && (
@@ -112,7 +112,7 @@ export function DecoratedCard({
       )}
       {has("planet") && (
         <span aria-hidden className="absolute -left-4 bottom-10 -rotate-6">
-          <Planet c1="#829BFF" c2="#E9A7C7" size={48} />
+          <Planet c1="#72B8FF" c2="#F28BC5" size={48} />
         </span>
       )}
       {has("seven") && (
