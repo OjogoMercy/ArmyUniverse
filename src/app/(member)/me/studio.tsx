@@ -6,6 +6,8 @@ import { saveStudio, type StudioInput } from "@/app/actions/profile";
 import { CHARMS, DecoratedCard, EFFECTS, ORBS, STICKERS, StudioLightstick } from "@/components/studio-art";
 import { levelInfo, memberName, MEMBERS, planetBySlug, REWARDS } from "@/lib/constants";
 import { publicImageUrl } from "@/lib/images";
+import { celebrateStardust } from "@/lib/stardust";
+import { HoloTilt } from "@/components/holo-tilt";
 
 export type ProfileData = {
   card: { orb: string; charm: string; effect: string | null; frame: string | null; holo: boolean; stickers: string[]; saved_at: string | null };
@@ -68,6 +70,7 @@ export function Studio({ data, me }: { data: ProfileData; me: Me }) {
       if (!r.ok) return setMsg({ ok: false, text: r.message ?? "Couldn't save." });
       setDirty(false);
       setMsg({ ok: true, text: r.completed ? `SAVED · PROFILE COMPLETE · +${REWARDS.profileComplete} STARDUST ✦` : "SAVED · NOW SHINING IN THE UNIVERSE" });
+      if (r.completed) celebrateStardust(REWARDS.profileComplete);
     });
 
   const completion = data.completion;
@@ -90,6 +93,7 @@ export function Studio({ data, me }: { data: ProfileData; me: Me }) {
           </h1>
         </div>
         <div className="flex items-end justify-center gap-2 py-4">
+          <HoloTilt className="rounded-[20px]" max={11}>
           <DecoratedCard
             nickname={me.nickname}
             planet={me.planet}
@@ -100,6 +104,7 @@ export function Studio({ data, me }: { data: ProfileData; me: Me }) {
             holo={card.holo}
             frame={card.frame}
           />
+          </HoloTilt>
           <div className="hidden sm:block -ml-2">
             <StudioLightstick orb={card.orb} charm={card.charm} effect={card.effect} size={56} />
           </div>

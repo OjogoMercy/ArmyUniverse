@@ -33,7 +33,7 @@ export function DesktopNav() {
 function DesktopLinks({ isActive }: { isActive: IsActive }) {
   return (
     <nav aria-label="Main" className="hidden lg:flex items-center gap-1 font-mono text-[13px] font-semibold tracking-[0.06em]">
-      {TABS.slice(0, 4).map((t) => (
+      {TABS.filter((t) => t.href !== "/me").map((t) => (
         <Link
           key={t.href}
           href={t.href}
@@ -70,7 +70,7 @@ function TabBar({ isActive }: { isActive: IsActive }) {
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-h-[60px] no-underline font-mono text-[10px] font-semibold tracking-[0.06em] uppercase ${
+                className={`flex flex-col items-center justify-center gap-1 min-h-[60px] px-0.5 no-underline font-mono text-[9.5px] min-[400px]:text-[10px] font-semibold tracking-[0.04em] uppercase text-center leading-tight whitespace-nowrap ${
                   active ? "text-lavender" : "text-muted"
                 }`}
               >

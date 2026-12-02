@@ -4,6 +4,7 @@ import { COLORS, levelInfo, nextLevel } from "@/lib/constants";
 import { Lightstick } from "./art";
 import { Avatar } from "./avatar";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { StardustCount } from "./stardust-layer";
 
 /** Header pill: lightstick + nickname + level + Stardust, with a ring
  *  showing progress to the next level (PRD §9.6 compact version). */
@@ -32,6 +33,7 @@ export async function StardustPill() {
   return (
     <Link
       href="/me"
+      data-stardust-target
       className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-line bg-surface no-underline"
       aria-label={`${me.nickname}, ${lvl.name}, ${me.lifetime_stardust} Stardust${
         next ? `, ${next.min - me.lifetime_stardust} to ${next.name}` : ""
@@ -50,6 +52,7 @@ export async function StardustPill() {
             strokeLinecap="round"
             strokeDasharray={C}
             strokeDashoffset={C * (1 - Math.min(1, Math.max(0, progress)))}
+            style={{ transition: "stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)" }}
           />
         </svg>
         {me.avatar_path ? (
@@ -62,7 +65,7 @@ export async function StardustPill() {
         {me.nickname}
       </span>
       <span className="font-mono text-[12px] font-semibold text-lavender whitespace-nowrap">
-        {lvl.emoji} ✦ {me.lifetime_stardust.toLocaleString("en-US")}
+        {lvl.emoji} ✦ <StardustCount value={me.lifetime_stardust} />
       </span>
     </Link>
   );

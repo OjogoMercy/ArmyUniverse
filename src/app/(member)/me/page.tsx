@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,8 @@ import { historyLine, stubDate, type FeedEvent } from "@/lib/community";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { signOut } from "@/app/actions/auth";
 import { Studio, type ProfileData } from "./studio";
+import { BadgeGrid } from "./badge-grid";
+import { HoloTilt } from "@/components/holo-tilt";
 import { AccountSettings } from "./account-settings";
 
 export const metadata: Metadata = { title: "Your ARMY ID" };
@@ -35,19 +38,21 @@ async function Profile() {
     "bg-[linear-gradient(150deg,#72B8FF,#C4E1FF)]",
   ];
   const stats = [
-    { k: "SONG WARS VOTES", v: p.stats.song_votes.toLocaleString("en-US"), line: p.stats.top_song ? `${p.stats.top_song.title} got your light ${p.stats.top_song.count} ${p.stats.top_song.count === 1 ? "time" : "times"}.` : "Your first vote is waiting." },
-    { k: "TRIVIA ACCURACY", v: p.stats.trivia_accuracy === null ? "—" : `${p.stats.trivia_accuracy}%`, line: p.stats.trivia_best_category ? `Strongest on ${p.stats.trivia_best_category}.` : p.stats.trivia_answers ? `${p.stats.trivia_answers} questions answered.` : "Play today’s set to start." },
-    { k: "BORAHAE SENT", v: p.stats.borahae >= 1000 ? `${(p.stats.borahae / 1000).toFixed(1)}K` : String(p.stats.borahae), line: p.stats.borahae_top_pct ? `Top ${p.stats.borahae_top_pct}% of the Universe.` : "Send one from the Fan Zone." },
-    { k: "POLLS VOTED", v: String(p.stats.polls_voted), line: p.stats.polls_voted ? "Every one sealed and private." : "Your first ballot is waiting." },
+    { href: "/song-wars", k: "SONG WARS VOTES", v: p.stats.song_votes.toLocaleString("en-US"), line: p.stats.top_song ? `${p.stats.top_song.title} got your light ${p.stats.top_song.count} ${p.stats.top_song.count === 1 ? "time" : "times"}.` : "Your first vote is waiting." },
+    { href: "/trivia", k: "TRIVIA ACCURACY", v: p.stats.trivia_accuracy === null ? "—" : `${p.stats.trivia_accuracy}%`, line: p.stats.trivia_best_category ? `Strongest on ${p.stats.trivia_best_category}.` : p.stats.trivia_answers ? `${p.stats.trivia_answers} questions answered.` : "Play today’s set to start." },
+    { href: "/polls#fanzone", k: "BORAHAE SENT", v: p.stats.borahae >= 1000 ? `${(p.stats.borahae / 1000).toFixed(1)}K` : String(p.stats.borahae), line: p.stats.borahae_top_pct ? `Top ${p.stats.borahae_top_pct}% of the Universe.` : "Send one from the Fan Zone →" },
+    { href: "/polls", k: "POLLS VOTED", v: String(p.stats.polls_voted), line: p.stats.polls_voted ? "Every one sealed and private." : "Your first ballot is waiting." },
   ];
   const earned = p.badges.filter((b) => b.earned).length;
 
   return (
     <>
+      <div className="rise">
       <Studio data={p} me={{ id: me.id, nickname: me.nickname, planet: me.planet, bias: me.bias, wrecker: me.wrecker, avatar_path: me.avatar_path, army_no: formatArmyNo(me.army_no), level: me.level, joined: new Date(me.joined_at).getFullYear() }} />
+      </div>
 
       {/* JOURNEY */}
-      <section aria-label="Your ARMY journey" className="flex flex-col gap-5">
+      <section aria-label="Your ARMY journey" className="rise flex flex-col gap-5" style={{ "--d": "0.18s" } as React.CSSProperties}>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="display text-[clamp(32px,5vw,56px)] leading-[0.95]">
             Your ARMY <span className="serif-i text-lavender">journey</span>
@@ -60,7 +65,7 @@ async function Profile() {
             const current = me.level === l.level;
             const next = LEVELS[i + 1];
             return (
-              <li key={l.level} className={`rounded-2xl p-4 flex flex-col gap-1.5 ${current ? "bg-[linear-gradient(140deg,#B69AFF,#DCCBFF_60%,#F6C8E3)] text-night shadow-[0_14px_36px_rgb(182_154_255/0.35)]" : reached ? "bg-lilac/12 border border-lilac/25" : "border-2 border-dashed border-line-2 text-muted"}`}>
+              <li key={l.level} className={`rounded-2xl p-4 flex flex-col gap-1.5 ${current ? "shimmer bg-[linear-gradient(140deg,#B69AFF,#DCCBFF_60%,#F6C8E3)] text-night shadow-[0_14px_36px_rgb(182_154_255/0.35)]" : reached ? "bg-lilac/12 border border-lilac/25" : "border-2 border-dashed border-line-2 text-muted"}`}>
                 <span className="font-mono text-[11px] font-semibold">0{l.level}{current ? " · YOU ARE HERE" : ""}</span>
                 <span className="text-[26px] leading-none" aria-hidden>{l.emoji}</span>
                 <span className="text-[15px] font-semibold">{l.name}</span>
@@ -76,57 +81,36 @@ async function Profile() {
       </section>
 
       {/* STATS */}
-      <section aria-label="Your ARMY so far" className="flex flex-col gap-5">
+      <section aria-label="Your ARMY so far" className="reveal flex flex-col gap-5">
         <h2 className="display text-[clamp(32px,5vw,56px)] leading-[0.95]">
           Your ARMY <span className="serif-i text-lavender">so far</span>
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {stats.map((s, i) => (
-            <div key={s.k} className={`${BG[i]} text-night rounded-[22px] p-4 sm:p-5 flex flex-col gap-2 ${["-rotate-1", "rotate-1", "-rotate-[0.5deg]", "rotate-[1.5deg]"][i]}`}>
+            <HoloTilt key={s.k} className={`rounded-[22px] ${["-rotate-1", "rotate-1", "-rotate-[0.5deg]", "rotate-[1.5deg]"][i]}`}>
+            <Link href={s.href} className={`${BG[i]} h-full text-night no-underline rounded-[22px] p-4 sm:p-5 flex flex-col gap-2`}>
               <span className="font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.1em]">{s.k}</span>
               <span className="display text-[40px] sm:text-[56px] leading-none">{s.v}</span>
               <span className="text-[13px]">{s.line}</span>
-            </div>
+            </Link>
+            </HoloTilt>
           ))}
         </div>
       </section>
 
       {/* BADGES */}
-      <section aria-label="Badges" className="flex flex-col gap-5">
+      <section aria-label="Badges" className="reveal flex flex-col gap-5">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="display text-[clamp(32px,5vw,56px)] leading-[0.95]">
             Charm <span className="serif-i text-lavender">bracelet</span>
           </h2>
           <span className="font-mono text-[13px] text-rose">{earned} / {p.badges.length} CHARMS</span>
         </div>
-        <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-[28px] p-3 sm:p-4 bg-lilac/[0.07] border border-lilac/15">
-          {p.badges.map((b, i) => (
-            <li key={b.slug} className={`rounded-2xl p-4 flex flex-col items-center text-center gap-2 ${b.earned ? "foil" : "border-2 border-dashed border-line-2"}`}>
-              <span
-                aria-hidden
-                className="w-14 h-14 flex items-center justify-center text-[22px]"
-                style={{
-                  borderRadius: ["50%", "14px", "50% 50% 50% 8px", "50%"][i % 4],
-                  background: b.earned ? ["#B69AFF", "#72B8FF", "#F28BC5", "#FFFFFF"][i % 4] : "transparent",
-                  border: b.earned ? "2px solid rgb(255 255 255 / 0.8)" : "2px dashed #5D5288",
-                  boxShadow: b.earned ? "0 6px 16px rgb(23 21 46 / 0.18)" : undefined,
-                  color: b.earned ? "#17152E" : "#5D5288",
-                }}
-              >
-                ✦
-              </span>
-              <span className={`relative text-[14px] font-semibold ${b.earned ? "" : "text-muted"}`}>{b.name}</span>
-              <span className={`relative text-[12px] ${b.earned ? "text-ink-soft" : "text-muted"}`}>
-                {b.how}
-                {!b.earned && b.progress ? ` · ${b.progress}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <BadgeGrid badges={p.badges} />
       </section>
 
       {/* TICKET STUBS */}
-      <section aria-label="Your journey so far" className="flex flex-col gap-5">
+      <section aria-label="Your journey so far" className="reveal flex flex-col gap-5">
         <h2 className="display text-[clamp(32px,5vw,56px)] leading-[0.95]">
           Ticket <span className="serif-i text-lavender">stubs</span>
         </h2>

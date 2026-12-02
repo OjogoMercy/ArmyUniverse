@@ -54,7 +54,7 @@ export function LoginForm() {
         <input type="hidden" name="next" value={params.get("next") ?? "/home"} />
         {linkError && !state.message && (
           <p role="alert" className="rounded-xl border-2 border-night px-4 py-3 text-[14px] font-semibold bg-rose/40">
-            That link has expired or was already used. Log in, or request a new one.
+            That email link has expired or was already used. Try logging in. If your email still needs confirming, we’ll send you a fresh link.
           </p>
         )}
         <Alert state={state} />

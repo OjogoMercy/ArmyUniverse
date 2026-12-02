@@ -3,6 +3,10 @@ import { Logo, Footer } from "@/components/chrome";
 import { BottomTabs, DesktopNav } from "@/components/member-nav";
 import { StardustPill, StardustPillSkeleton } from "@/components/stardust-pill";
 import { AdminLink } from "@/components/admin-link";
+import { StardustLayer } from "@/components/stardust-layer";
+import { LevelUpCelebration } from "@/components/level-up-celebration";
+import { getMemberStatus } from "@/lib/dal";
+import { levelInfo } from "@/lib/constants";
 
 export default function MemberLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -26,6 +30,26 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
         <Footer />
       </div>
       <BottomTabs />
+      <StardustLayer />
+      <Suspense fallback={null}>
+        <LevelUpGate />
+      </Suspense>
     </div>
+  );
+}
+
+/** Plays the level-up celebration on whichever member page is open the
+ *  first time a new level is reached (until it's acknowledged). */
+async function LevelUpGate() {
+  const me = await getMemberStatus();
+  if (!me || me.level <= me.level_seen) return null;
+  const from = levelInfo(Math.max(1, Math.min(me.level_seen, me.level - 1)));
+  const to = levelInfo(me.level);
+  return (
+    <LevelUpCelebration
+      key={to.level}
+      from={{ level: from.level, emoji: from.emoji, name: from.name }}
+      to={{ level: to.level, emoji: to.emoji, name: to.name, unlock: to.unlock }}
+    />
   );
 }

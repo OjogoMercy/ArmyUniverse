@@ -65,9 +65,9 @@ export function LiveLightstick({ color }: { color: string }) {
 
   return (
     <div ref={ref} className="live-stick">
-      <span aria-hidden className="live-halo" style={{ background: `radial-gradient(closest-side, ${color}, transparent)` }} />
+      <span aria-hidden className="live-halo" style={{ background: `radial-gradient(closest-side, ${color}, transparent)`, transition: "background 0.5s ease" }} />
       <div className="live-tilt">
-        <Lightstick color={color} width={80} detailed glow="strong" title="Glowing lightstick" />
+        <Lightstick color={color} width={80} detailed glow="strong" title="Glowing lightstick" className="au-stick-tx" />
       </div>
     </div>
   );

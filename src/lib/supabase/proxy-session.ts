@@ -9,6 +9,18 @@ const GUEST_ONLY = ["/login", "/forgot-password"];
 // Refreshes the Supabase session cookie on every request and does the
 // optimistic auth redirects. Real authorization happens in the data layer.
 export async function updateSession(request: NextRequest) {
+  // A failed email link (expired, already used, opened twice) comes back from
+  // Supabase as ?error=…&error_code=… on whatever page it lands on. Send it to
+  // the login page, which explains it and offers the next step.
+  const q = request.nextUrl.searchParams;
+  if (q.has("error_code") || (q.has("error") && q.has("error_description"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "?error=link";
+    url.hash = "";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured()) return response;
 

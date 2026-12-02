@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { siteOrigin } from "@/lib/site-origin";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -62,7 +62,7 @@ export async function changeEmail(email: string): Promise<Result> {
   const parsed = z.email().safeParse(email.trim().toLowerCase());
   if (!parsed.success) return { ok: false, message: "Enter a valid email address." };
   const supabase = await createClient();
-  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = await siteOrigin();
   const { error } = await supabase.auth.updateUser({ email: parsed.data }, { emailRedirectTo: `${origin}/auth/confirm?next=/me` });
   if (error) return { ok: false, message: /registered|exists/i.test(error.message) ? "That email already has an ARMY ID." : "Couldn't change your email." };
   return { ok: true, message: "Check both inboxes: confirm the change from the link we sent." };

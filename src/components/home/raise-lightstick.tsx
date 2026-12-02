@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { celebrateStardust } from "@/lib/stardust";
 import { checkIn } from "@/app/actions/member";
 import { Lightstick } from "@/components/art";
 import { COLORS, REWARDS } from "@/lib/constants";
@@ -10,6 +11,7 @@ export function RaiseLightstick({ checkedIn, streak }: { checkedIn: boolean; str
   const [pending, start] = useTransition();
   const [lit, setLit] = useState(checkedIn);
   const [msg, setMsg] = useState("");
+  const btn = useRef<HTMLButtonElement>(null);
 
   const raise = () =>
     start(async () => {
@@ -21,6 +23,7 @@ export function RaiseLightstick({ checkedIn, streak }: { checkedIn: boolean; str
         return;
       }
       setMsg(r.awarded > 0 ? `+${r.awarded} Stardust. Your light is in the universe.` : "");
+      celebrateStardust(r.awarded, btn.current);
     });
 
   // A streak that reaches 3 or 7 today earns a bonus on top of the +5.
@@ -30,6 +33,7 @@ export function RaiseLightstick({ checkedIn, streak }: { checkedIn: boolean; str
   return (
     <div className="flex flex-col items-center gap-2 w-full">
       <button
+        ref={btn}
         type="button"
         onClick={raise}
         disabled={lit || pending}

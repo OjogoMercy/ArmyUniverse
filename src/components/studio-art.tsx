@@ -41,7 +41,7 @@ export function StudioLightstick({ orb, charm, effect, size = 120, title }: { or
   const hex = orbHex(orb);
   const c = CHARMS.find((x) => x.slug === charm) ?? CHARMS[1];
   return (
-    <svg viewBox="0 0 120 240" width={size} height={size * 2} role="img" aria-label={title ?? "Your lightstick"} style={{ filter: `drop-shadow(0 0 18px ${hex})` }}>
+    <svg viewBox="0 0 120 240" width={size} height={size * 2} role="img" aria-label={title ?? "Your lightstick"} className="au-stick-tx" style={{ filter: `drop-shadow(0 0 18px ${hex})` }}>
       {effect === "halo" && <circle cx="60" cy="60" r="56" fill="none" stroke={hex} strokeOpacity="0.5" strokeWidth="6" className="au-glow" />}
       {effect === "cosmic" && (
         <g fill="#FFFFFF" className="au-twinkle">

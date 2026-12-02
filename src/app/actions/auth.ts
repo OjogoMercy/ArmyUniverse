@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { siteOrigin } from "@/lib/site-origin";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -35,11 +35,6 @@ const signUpSchema = z
     path: ["wrecker"],
     message: "Your bias wrecker can't be your bias.",
   });
-
-async function siteOrigin() {
-  const h = await headers();
-  return h.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-}
 
 function safeNext(next: FormDataEntryValue | null) {
   const n = typeof next === "string" ? next : "";
@@ -108,10 +103,21 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    const msg = /confirm/i.test(error.message)
-      ? "Confirm your email first. Check your inbox for the link."
-      : "That email and password don't match.";
-    return { message: msg, values };
+    if (!/confirm/i.test(error.message)) return { message: "That email and password don't match.", values };
+    // Right password, unconfirmed email (often an expired or pre-used link):
+    // send a fresh confirmation link rather than leaving them stuck.
+    const origin = await siteOrigin();
+    const { error: resendErr } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${origin}/auth/confirm?next=/home` },
+    });
+    return {
+      message: resendErr
+        ? "Confirm your email first. Check your inbox (and spam) for the link, or try again in a few minutes."
+        : "Confirm your email first. We've just sent you a fresh link. Open it on this device.",
+      values,
+    };
   }
   redirect(safeNext(formData.get("next")));
 }

@@ -13,7 +13,6 @@ import { Marquee } from "@/components/chrome";
 import { Avatar } from "@/components/avatar";
 import { Photocard, Toploader } from "@/components/photocard";
 import { RaiseLightstick } from "@/components/home/raise-lightstick";
-import { LevelUpMoment } from "@/components/home/level-up";
 import { ColourVote } from "@/components/home/colour-vote";
 import { Atmosphere, ShootingStars } from "@/components/landing/atmosphere";
 
@@ -104,7 +103,6 @@ async function HomeContent() {
       <Atmosphere />
       <div className="mood mood-home" aria-hidden />
       <Marquee tone="night" tilt={false} text={marquee} />
-      {me.level > me.level_seen && <LevelUpMoment emoji={lvl.emoji} name={lvl.name} unlock={lvl.unlock} />}
 
       {/* HERO */}
       <section id="top" className="relative mx-auto max-w-[1280px] px-4 sm:px-8 pt-8 sm:pt-12 pb-8 flex flex-col lg:flex-row lg:items-center gap-10">
@@ -332,8 +330,8 @@ function StardustProgress({
               <span className="text-ink-soft font-normal">{me.lifetime_stardust.toLocaleString("en-US")} lifetime Stardust</span>
             )}
           </span>
-          <div className="h-3 rounded-full bg-night/10 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress to next level">
-            <div className="h-full rounded-full bg-[linear-gradient(90deg,#8F6BFF,#B69AFF_55%,#F28BC5)]" style={{ width: `${pct}%` }} />
+          <div className={`h-3 rounded-full bg-night/10 overflow-hidden ${me.level > me.level_seen ? "sd-bar-glow" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress to next level">
+            <div className="sd-bar grow-bar h-full rounded-full bg-[linear-gradient(90deg,#8F6BFF,#B69AFF_55%,#F28BC5)]" style={{ width: `${pct}%` }} />
           </div>
           <p className="text-[14px] text-ink-soft">{nudge}</p>
         </div>

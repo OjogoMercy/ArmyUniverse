@@ -7,6 +7,7 @@ import { answerTrivia, nextTrivia, startTrivia } from "@/app/actions/trivia";
 import { Lightstick } from "@/components/art";
 import { Avatar } from "@/components/avatar";
 import { levelInfo, REWARDS } from "@/lib/constants";
+import { celebrateStardust } from "@/lib/stardust";
 import { publicImageUrl } from "@/lib/images";
 import { SECONDS_PER_QUESTION, TRIVIA_LEVELS, levelName, type AttemptView, type TriviaToday } from "@/lib/trivia";
 
@@ -50,7 +51,10 @@ export function TriviaGame({ today }: { today: TriviaToday }) {
             key={view.id}
             view={view}
             setView={setView}
-            onFinished={(v) => typeof v.streak === "number" && setStreak(v.streak)}
+            onFinished={(v) => {
+              if (typeof v.streak === "number") setStreak(v.streak);
+              if (v.scored) celebrateStardust(v.stardust);
+            }}
           />
         )}
         {phase === "done" && view && (

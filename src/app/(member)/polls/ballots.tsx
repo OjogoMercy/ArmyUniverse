@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { celebrateStardust } from "@/lib/stardust";
 import { castPollVote } from "@/app/actions/polls";
 import { Lightstick } from "@/components/art";
 import { publicImageUrl } from "@/lib/images";
@@ -122,6 +123,7 @@ function BallotPaper({
   const [pick, setPick] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const sealBtn = useRef<HTMLButtonElement>(null);
   const cover = publicImageUrl("content-images", poll.cover_image_path);
 
   const cast = () => {
@@ -131,6 +133,7 @@ function BallotPaper({
       const r = await castPollVote(poll.id, pick);
       if (!r.ok) return setMsg({ ok: false, text: r.error ?? "Your ballot didn't go through." });
       setMsg(r.awarded ? { ok: true, text: `+${r.awarded} Stardust ✦` } : null);
+      celebrateStardust(r.awarded ?? 0, sealBtn.current);
       onSealed();
     });
   };
@@ -229,6 +232,7 @@ function BallotPaper({
       <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] lg:static -mx-5 sm:mx-0 px-5 sm:px-0 py-3 lg:py-0 bg-paper flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-2 border-night pt-4">
         <span className="font-mono text-[11px] font-semibold tracking-[0.08em]">SIGNED: {nickname.toUpperCase()} · ONE VOTE PER BALLOT</span>
         <button
+          ref={sealBtn}
           type="button"
           onClick={cast}
           disabled={!pick || pending || poll.status === "paused"}

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type MouseEvent } from "react";
 import { castSongVote } from "@/app/actions/song-wars";
 import { Lightstick } from "@/components/art";
 import { Marquee } from "@/components/chrome";
@@ -17,10 +17,12 @@ import {
   type SwMatch,
   type SwSong,
 } from "@/lib/song-wars";
+import { BracketLinks, Confetti, CountUp, VoteBurst, type BurstSpec } from "./song-wars-fx";
+import { celebrateStardust } from "@/lib/stardust";
 
 const CORNERS = [
-  { name: "ROSE CORNER", bg: "bg-rose", ink: "#B69AFF", tilt: "sm:-rotate-2" },
-  { name: "BLUE CORNER", bg: "bg-blue", ink: "#F28BC5", tilt: "sm:rotate-2" },
+  { name: "ROSE CORNER", bg: "bg-rose", ink: "#B69AFF", tilt: "sm:-rotate-2", enter: "vs-in-left", glow: "rgb(242 139 197 / 0.75)", burst: ["#F28BC5", "#F5F0FF", "#B69AFF", "#FFD27A"] },
+  { name: "BLUE CORNER", bg: "bg-blue", ink: "#F28BC5", tilt: "sm:rotate-2", enter: "vs-in-right", glow: "rgb(114 184 255 / 0.75)", burst: ["#72B8FF", "#F5F0FF", "#B69AFF", "#DCCBFF"] },
 ];
 
 export function SongWarsView({ board, signedIn }: { board: SwBoard | null; signedIn: boolean }) {
@@ -187,15 +189,25 @@ function Artwork({ song, index, size, className = "" }: { song: SwSong; index: n
 
 function ChampionCard({ song, index, title }: { song: SwSong; index: number; title: string }) {
   return (
-    <section className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 pb-6" aria-label="Champion">
-      <div className="foil rounded-[28px] p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-        <Artwork song={song} index={index} size={140} className="shadow-[0_20px_40px_rgba(0,0,0,.3)]" />
-        <div className="flex flex-col gap-1 text-center sm:text-left">
-          <span className="eyebrow">{title.toUpperCase()} · CHAMPION</span>
-          <span className="display text-[44px] sm:text-[64px] leading-[0.9]">{song.title}</span>
-          <span className="serif-i text-[20px]">{[song.album, song.year].filter(Boolean).join(" · ")}</span>
+    <section className="relative mx-auto w-full max-w-[1280px] px-4 sm:px-8 pb-6" aria-label="Champion">
+      <div className="foil rounded-[28px] p-6 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+        <span className="champ-glow shrink-0 rise">
+          <Artwork song={song} index={index} size={150} />
+        </span>
+        <div className="flex flex-col gap-1.5 text-center sm:text-left">
+          <span className="rise eyebrow text-[#8A3D9E]" style={{ "--d": "0.15s" } as CSSProperties}>
+            ✦ THE UNIVERSE HAS CHOSEN ✦
+          </span>
+          <span className="rise display text-[48px] sm:text-[72px] leading-[0.9]" style={{ "--d": "0.3s" } as CSSProperties}>
+            {song.title}
+          </span>
+          <span className="rise serif-i text-[20px] sm:text-[24px]" style={{ "--d": "0.45s" } as CSSProperties}>
+            wins {title}
+            {song.album || song.year ? ` · ${[song.album, song.year].filter(Boolean).join(" · ")}` : ""}
+          </span>
         </div>
       </div>
+      <Confetti />
     </section>
   );
 }
@@ -224,6 +236,9 @@ function FaceOff({
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [burst, setBurst] = useState<BurstSpec | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const burstId = useRef(0);
   const m = matches[Math.min(idx, matches.length - 1)];
   const pick = picks[m.id] ?? m.my_pick;
   const voted = matches.filter((x) => picks[x.id] ?? x.my_pick).length;
@@ -235,8 +250,17 @@ function FaceOff({
     setMsg(null);
     setIdx((i) => (i + d + matches.length) % matches.length);
   };
-  const vote = (songId: string) => {
+  const vote = (songId: string, corner: number, e: MouseEvent<HTMLButtonElement>) => {
     if (!signedIn || !votingOpen || pending) return;
+    const origin = e.currentTarget;
+    // Celebrate straight away (the vote is optimistic); re-picking the same song stays quiet.
+    if (pick !== songId && stage.current) {
+      const box = stage.current.getBoundingClientRect();
+      const btn = e.currentTarget.getBoundingClientRect();
+      const id = ++burstId.current;
+      setBurst({ id, x: btn.left - box.left + 30, y: btn.top - box.top + btn.height / 2, colours: CORNERS[corner].burst });
+      setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), 1000);
+    }
     const hadLocal = m.id in picks;
     const prevLocal = picks[m.id];
     setPicks((p) => ({ ...p, [m.id]: songId }));
@@ -253,6 +277,7 @@ function FaceOff({
         setMsg({ ok: false, text: r.error ?? "Your vote didn't go through." });
       } else if (r.awarded) {
         setMsg({ ok: true, text: `+${r.awarded} Stardust for voting this round ✦` });
+        celebrateStardust(r.awarded, origin);
       }
     });
   };
@@ -270,23 +295,23 @@ function FaceOff({
         <span className="text-muted">{preview ? "PREVIEW · VOTING OPENS SOON" : showPct ? "LIVE SCORES ON" : "LIVE SCORES SEALED UNTIL THE ROUND CLOSES"}</span>
       </div>
 
-      <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10 items-stretch">
+      <div ref={stage} key={m.id} className="relative grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10 items-stretch">
         {sides.map((s, j) => {
           const mine = pick === s.id;
           const other = Boolean(pick) && !mine;
           const p = pct(j === 0 ? m.votes_a : m.votes_b);
-          return (
+          const card = (
             <div
               key={s.id}
-              className={`relative ${CORNERS[j].bg} ${CORNERS[j].tilt} text-night rounded-[24px] p-4 sm:p-6 flex flex-col gap-4 transition-opacity ${other ? "opacity-55" : ""}`}
-              style={{ outline: mine ? "3px solid #F5F0FF" : undefined, outlineOffset: 4 }}
+              className={`sw-card ${CORNERS[j].enter} ${mine ? "is-picked" : ""} relative ${CORNERS[j].bg} ${CORNERS[j].tilt} text-night rounded-[24px] p-4 sm:p-6 flex flex-col gap-4 ${other ? "opacity-55" : ""}`}
+              style={{ "--glow": CORNERS[j].glow } as CSSProperties}
             >
               <div className="flex justify-between font-mono text-[11px] font-semibold tracking-[0.12em]">
                 <span>SEED {pad(s.seed)}</span>
                 <span>{CORNERS[j].name}</span>
               </div>
               <div className="flex md:flex-col items-center md:items-start gap-4">
-                <div className="relative shrink-0">
+                <div className="sw-art relative shrink-0">
                   <Artwork song={s} index={songIndex.get(s.id) ?? 0} size={96} className="md:hidden" />
                   <Artwork song={s} index={songIndex.get(s.id) ?? 0} size={180} className="hidden md:flex" />
                   {s.year && (
@@ -301,15 +326,17 @@ function FaceOff({
               {p !== null && (
                 <div className="flex items-center gap-2" aria-label={`${p}% of votes`}>
                   <div className="flex-1 h-2 rounded-full bg-night/15 overflow-hidden">
-                    <span className="block h-full bg-night" style={{ width: `${p}%` }} />
+                    <span className="grow-bar block h-full bg-night rounded-full" style={{ width: `${p}%` }} />
                   </div>
-                  <span className="font-mono text-[13px] font-semibold">{p}%</span>
+                  <span className="font-mono text-[13px] font-semibold tabular-nums" aria-hidden>
+                    <CountUp value={p} />%
+                  </span>
                 </div>
               )}
               {preview ? null : signedIn ? (
                 <button
                   type="button"
-                  onClick={() => vote(s.id)}
+                  onClick={(e) => vote(s.id, j, e)}
                   disabled={!votingOpen || pending}
                   aria-pressed={mine}
                   className="mt-auto inline-flex items-center gap-3 min-h-14 pl-1.5 pr-6 rounded-full bg-night text-ink font-semibold text-[16px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
@@ -329,10 +356,20 @@ function FaceOff({
               )}
             </div>
           );
+          if (j === 1) return card;
+          // VS sits between the cards: centred on desktop, between the stacked cards on phones.
+          return [
+            card,
+            <span
+              key="vs"
+              aria-hidden
+              className="vs-badge relative z-10 justify-self-center -my-8 md:my-0 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 flex w-14 h-14 md:w-16 md:h-16 rounded-full bg-night border-2 border-lilac/40 shadow-[0_0_24px_rgb(242_139_197/0.45)] items-center justify-center serif-i text-[24px] md:text-[26px] text-lilac"
+            >
+              vs
+            </span>,
+          ];
         })}
-        <span aria-hidden className="md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 order-first md:order-none hidden md:flex w-16 h-16 rounded-full bg-night border border-line items-center justify-center serif-i text-[26px] text-lavender">
-          vs
-        </span>
+        {burst && <VoteBurst key={burst.id} burst={burst} />}
       </div>
 
       {msg && (
@@ -373,6 +410,25 @@ function FaceOff({
   );
 }
 
+/** The bracket's last stop: empty until the final is decided, then glowing. */
+function ChampionSlot({ song }: { song: SwSong | null }) {
+  return (
+    <div className="w-[170px] flex flex-col">
+      <span className="font-mono text-[11px] font-semibold tracking-[0.1em] text-muted mb-2">CHAMPION</span>
+      <div className="flex-1 flex flex-col justify-center">
+        {song ? (
+          <div className="foil rounded-xl p-3 flex flex-col gap-1">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.1em]">✦ WINNER</span>
+            <span className="text-[14px] font-bold leading-tight">{song.title}</span>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-line-2 p-3 text-[13px] text-faint">To be crowned</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function BracketSection({ board, songs }: { board: SwBoard; songs: Map<string, SwSong> }) {
   const t = board.tournament;
   const [round, setRound] = useState(Math.max(1, t.current_round || 1));
@@ -396,7 +452,7 @@ function BracketSection({ board, songs }: { board: SwBoard; songs: Map<string, S
           const mine = m.my_pick === id;
           const v = j === 0 ? m.votes_a : m.votes_b;
           return (
-            <span key={id} className={`flex items-center justify-between gap-2 rounded-md px-1.5 py-0.5 ${won ? "bg-ink text-night font-semibold" : lost ? "text-faint line-through decoration-1" : ""}`}>
+            <span key={id} className={`flex items-center justify-between gap-2 rounded-md px-1.5 py-0.5 ${won ? "bk-winner bg-ink text-night font-semibold" : lost ? "text-faint line-through decoration-1" : ""}`}>
               <span className={`truncate ${compact ? "text-[12px]" : "text-[14px]"}`}>
                 <span className="font-mono text-[10px] opacity-60 mr-1">{s?.seed}</span>
                 {s?.title}
@@ -411,6 +467,9 @@ function BracketSection({ board, songs }: { board: SwBoard; songs: Map<string, S
       </div>
     );
   };
+
+  const finalMatch = board.matches.find((m) => m.round_no === t.rounds);
+  const champion = finalMatch?.winner ? songs.get(finalMatch.winner) ?? null : null;
 
   const slotsFor = (r: number) => {
     const built = matchesIn(r);
@@ -442,19 +501,34 @@ function BracketSection({ board, songs }: { board: SwBoard; songs: Map<string, S
         </div>
       </div>
 
-      {/* Desktop: the full bracket */}
+      {/* Desktop: the full bracket, with lines that light up as winners advance */}
       <div className="hidden lg:block overflow-x-auto pb-2">
-        <div className="flex gap-4 min-w-max">
-          {rounds.map((r) => (
-            <div key={r} className="w-[210px] flex flex-col">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.1em] text-muted mb-2">{roundName(fieldSize(t.size, r)).toUpperCase()}</span>
-              <div className="flex-1 flex flex-col justify-around gap-2">
-                {slotsFor(r).map((m, k) => (
-                  <MatchCard key={m?.id ?? `tbd-${k}`} m={m} compact />
-                ))}
+        <div className="flex min-w-max">
+          {rounds.map((r, ri) => {
+            const slots = slotsFor(r);
+            return (
+              <div key={r} className="flex">
+                <div className="w-[210px] flex flex-col">
+                  <span className="font-mono text-[11px] font-semibold tracking-[0.1em] text-muted mb-2">{roundName(fieldSize(t.size, r)).toUpperCase()}</span>
+                  {/* No gap: equal-height slots keep every card centre where the lines expect it. */}
+                  <div className="flex-1 flex flex-col justify-around">
+                    {slots.map((m, k) => (
+                      <div key={m?.id ?? `tbd-${k}`} className="py-1">
+                        <MatchCard m={m} compact />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="w-9 flex flex-col">
+                  <span aria-hidden className="invisible font-mono text-[11px] mb-2">·</span>
+                  <div className="relative flex-1">
+                    <BracketLinks decided={slots.map((m) => Boolean(m?.winner))} delay={ri * 0.3} />
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+          <ChampionSlot song={champion} />
         </div>
       </div>
       <p className="font-mono text-[11px] tracking-[0.08em] text-faint">✦ MARKS YOUR PICK · WINNERS FILL IN WHEN EACH ROUND CLOSES · TIES GO TO THE HIGHER SEED</p>
